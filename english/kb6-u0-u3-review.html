@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高语桐 · KB6 U0–U3 英语综合复习卷</title>
+<style>
+:root{color-scheme:light;--ink:#172b33;--muted:#4d626a;--accent:#146455;--line:#cbdcd8;--wash:#edf6f2}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f5f8f7;font:16px/1.55 system-ui,"PingFang SC",sans-serif}
+main{max-width:1040px;margin:auto;padding:22px 16px 60px}header,.panel,.question{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;margin-bottom:14px}
+header{background:var(--wash)}h1{font-size:clamp(1.5rem,4vw,2.25rem);line-height:1.2;margin:.2em 0}h2{font-size:1.35rem;margin:1em 0 .4em}h3{font-size:1rem;margin:.8em 0 .5em}p{margin:.45em 0}a{color:var(--accent)}.sub,small{color:var(--muted)}
+.bar,.marks{display:flex;align-items:center;flex-wrap:wrap;gap:9px 14px}.bar+.bar{margin-top:12px}
+button,select,input,textarea{font:inherit;color:inherit}button,select,input[type=password],input[type=text],textarea{border:1px solid #9fbbb3;background:white;border-radius:8px;padding:7px 10px;max-width:100%}
+button:not(:disabled){cursor:pointer}button:disabled{opacity:.55}button[aria-current=true],.primary{color:white;background:var(--accent);border-color:var(--accent)}
+:focus-visible{outline:3px solid #3b91c7;outline-offset:2px}.group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.question{padding:13px;margin:0;min-width:0;break-inside:avoid}.prompt{white-space:pre-wrap;overflow-wrap:anywhere}.qtext{width:100%;resize:vertical;margin:5px 0}.marks{font-size:.82rem;margin-top:8px}.marks fieldset{min-width:0;margin:0;padding:2px 5px;border:1px solid var(--line);border-radius:6px}.marks legend{padding:0 3px}.marks label{white-space:nowrap}.marks input{margin:0 2px 0 4px}.answer{background:var(--wash);padding:7px 9px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}.paper-line{display:none}.notice{margin:10px 0;color:#86481c}.saved{color:var(--accent)}.history{padding:6px 0 6px 1.5em;max-height:440px;overflow:auto}.history li{padding:5px 0}details:not([open]){padding-bottom:0}summary{cursor:pointer;font-weight:bold}.actions-end{margin:18px 0}.paper-header{display:none}.level{font-weight:bold}
+@media(max-width:650px){main{padding:12px 9px 35px}header,.panel{padding:14px}.group{grid-template-columns:1fr}.marks{gap:6px}}
+@media print{body,header,.question{background:white;color:black}main{padding:0;max-width:none}header{border:0;padding:0}.panel,.answer,.qtext,.actions-end,.screen,.marks input{display:none!important}.paper-header{display:block}.group{display:block}.question{border:0;padding:4px 0 9px}.paper-line{display:block;height:22px;border-bottom:1px solid #555}.marks label:before{content:"□ "}.marks fieldset{border-color:#aaa}.marks fieldset legend{font-size:9pt}h2,h3{break-after:avoid}h2{font-size:14pt}h3{font-size:11pt}}
+</style>
+</head>
+<body><main>
+<header>
+<a class="screen" href="https://timothygao.github.io/gaoyutong-grade6-science/english/">英语学习书架</a>
+<p class="sub">高语桐 · 六年级英语</p>
+<h1>KB6 U0–U3 综合复习卷</h1>
+<p>115 题 · 拼写默写、英文认读、单词定义、连词成句和语法</p>
+<p class="paper-header" id="printInfo"></p>
+</header>
+<section class="panel" aria-label="练习设置">
+<div class="bar">
+<label>复习批次 <select id="batch"></select></label>
+<label>新批次 <select id="newKind"><option>日常复习</option><option>期中复习</option><option>期末复习</option></select></label>
+<button id="newBatch">开启空白全卷</button>
+<button id="retry">重练历史错题</button>
+</div>
+<div class="bar">
+<label>显示单元 <select id="unit"><option value="all">全部单元</option></select></label>
+<label>答题方式 <select id="method"><option value="typing">网页输入</option><option value="paper">纸笔手写</option></select></label>
+<button id="print">打印当前题目</button>
+</div>
+<div class="bar" id="rounds" aria-label="练习轮次"></div>
+<p id="guide" class="sub"></p>
+<div class="bar">
+<label id="writtenLabel" hidden><input type="checkbox" id="written"> 已独立手写本轮所有题</label>
+<button class="primary" data-grade>批改并显示答案</button>
+<button data-finish>保存本轮核对</button>
+<span id="progress" role="status"></span>
+</div>
+<p id="notice" aria-live="polite"></p>
+</section>
+<section id="questions" aria-label="试题"></section>
+<div class="bar actions-end"><button class="primary" data-grade>批改并显示答案</button><button data-finish>保存本轮核对</button></div>
+<section class="panel">
+<h2>复习历史</h2>
+<p id="historySummary" class="sub"></p>
+<details><summary>各批次与轮次</summary><ul id="history" class="history"></ul></details>
+<details><summary>历史错题与掌握程度</summary><ul id="mistakes" class="history"></ul></details>
+</section>
+<section class="panel">
+<h2>家庭云端</h2>
+<div class="bar">
+<label>家庭暗号 <input id="secret" type="password" autocomplete="off"></label>
+<button id="unlock">解锁家庭档案</button>
+<button id="sync">同步已完成轮次</button>
+<button id="restore">读取云端历史</button>
+</div>
+<p id="cloud" role="status">已完成轮次先保存在本机。使用原家庭暗号可读取及同步家庭记录。</p>
+<p id="storage" role="alert"></p>
+</section>
+</main>
+<script id="bank" type="application/json">[{"id":"u0-spell-01","unit":0,"kind":"spell","prompt":"笔记本电脑","answer":"laptop","note":"n.","alternatives":[]},{"id":"u0-spell-02","unit":0,"kind":"spell","prompt":"麦克风","answer":"microphone","note":"n.","alternatives":[]},{"id":"u0-spell-03","unit":0,"kind":"spell","prompt":"聊天","answer":"chat","note":"v./n.","alternatives":[]},{"id":"u0-spell-04","unit":0,"kind":"spell","prompt":"U盘","answer":"pen drive","note":"n.","alternatives":[]},{"id":"u0-spell-05","unit":0,"kind":"spell","prompt":"头戴式耳机","answer":"headphones","note":"n.","alternatives":[]},{"id":"u0-spell-06","unit":0,"kind":"spell","prompt":"键盘","answer":"keyboard","note":"n.","alternatives":[]},{"id":"u0-spell-07","unit":0,"kind":"spell","prompt":"扬声器；音箱","answer":"speakers","note":"n.","alternatives":[]},{"id":"u0-spell-08","unit":0,"kind":"spell","prompt":"网络摄像头","answer":"webcam","note":"n.","alternatives":[]},{"id":"u0-read-01","unit":0,"kind":"read","prompt":"strange","answer":"奇怪的；陌生的","note":"","alternatives":[]},{"id":"u0-read-02","unit":0,"kind":"read","prompt":"message","answer":"信息","note":"","alternatives":[]},{"id":"u0-read-03","unit":0,"kind":"read","prompt":"internet","answer":"互联网","note":"","alternatives":[]},{"id":"u0-read-04","unit":0,"kind":"read","prompt":"magazine","answer":"杂志","note":"","alternatives":[]},{"id":"u0-read-05","unit":0,"kind":"read","prompt":"international","answer":"国际的","note":"","alternatives":[]},{"id":"u0-read-06","unit":0,"kind":"read","prompt":"article","answer":"文章","note":"","alternatives":[]},{"id":"u0-read-07","unit":0,"kind":"read","prompt":"annual","answer":"一年一度的","note":"","alternatives":[]},{"id":"u0-read-08","unit":0,"kind":"read","prompt":"competition","answer":"比赛","note":"","alternatives":[]},{"id":"u0-read-09","unit":0,"kind":"read","prompt":"prize","answer":"奖品，奖项","note":"","alternatives":[]},{"id":"u0-read-10","unit":0,"kind":"read","prompt":"include","answer":"包含","note":"","alternatives":[]},{"id":"u0-read-11","unit":0,"kind":"read","prompt":"communicate","answer":"沟通，交流","note":"","alternatives":[]},{"id":"u0-read-12","unit":0,"kind":"read","prompt":"screen","answer":"屏幕","note":"","alternatives":[]},{"id":"u0-read-13","unit":0,"kind":"read","prompt":"light","answer":"轻型的，轻便的","note":"","alternatives":[]},{"id":"u0-definition-01","unit":0,"kind":"definition","prompt":"This is a small camera which we can use it to see the other person on the screen.","answer":"webcam","note":"","alternatives":[]},{"id":"u0-definition-02","unit":0,"kind":"definition","prompt":"We use it to carry information from one computer to another.","answer":"pen drive","note":"","alternatives":[]},{"id":"u0-definition-03","unit":0,"kind":"definition","prompt":"It’s the part of the computer which has the letters and numbers.","answer":"keyboard","note":"","alternatives":[]},{"id":"u0-definition-04","unit":0,"kind":"definition","prompt":"This is a small, light computer which we can carry in a special bag.","answer":"laptop","note":"","alternatives":[]},{"id":"u0-definition-05","unit":0,"kind":"definition","prompt":"These are things which we can use them to listen to music and voices from a computer.","answer":"speakers","note":"","alternatives":[]},{"id":"u0-definition-06","unit":0,"kind":"definition","prompt":"It is a way that we can use to send short messages to other people online.","answer":"chat","note":"","alternatives":[]},{"id":"u0-definition-07","unit":0,"kind":"definition","prompt":"It is something which we can put it over our ears to listen to sound from a phone or computer.","answer":"headphones","note":"","alternatives":[]},{"id":"u0-sentence-01","unit":0,"kind":"sentence","prompt":"按语序写完整句子。\ntext / should / article / The / and / include / photographs","answer":"The article should include text and photographs.","note":"文章应包含文字和照片。","alternatives":[]},{"id":"u0-sentence-02","unit":0,"kind":"sentence","prompt":"按语序写完整句子。\ntwo / important / prizes / There / are","answer":"There are two important prizes.","note":"有两个重要的奖项。","alternatives":[]},{"id":"u0-sentence-03","unit":0,"kind":"sentence","prompt":"按语序写完整句子。\nstarts / in / game / five / minutes / The","answer":"The game starts in five minutes.","note":"比赛五分钟后开始。","alternatives":[]},{"id":"u0-sentence-04","unit":0,"kind":"sentence","prompt":"按语序写完整句子。\nShari / it / sounds / exciting / thinks","answer":"Shari thinks it sounds exciting.","note":"Shari觉得这听起来很令人兴奋。","alternatives":[]},{"id":"u0-sentence-05","unit":0,"kind":"sentence","prompt":"按语序写完整句子。\nwinners / can / international / school / ezine / the / The / for / write","answer":"The winners can write for the international school ezine.","note":"获胜者可以为国际学校电子杂志撰稿。","alternatives":[]},{"id":"u0-grammar-01","unit":0,"kind":"grammar","prompt":"用关系词连接两个句子。\nThis is a computer. It has a small screen.","answer":"This is a computer which has a small screen.","note":"U0 键盘定义用 which 引导修饰物品的从句。","alternatives":["This is a computer that has a small screen."]},{"id":"u0-grammar-02","unit":0,"kind":"grammar","prompt":"用一般现在时填空，表示已经安排好的时间。\nThe play ______ at seven. (start)","answer":"starts","note":"源自 The game starts in five minutes.","alternatives":[]},{"id":"u1-spell-01","unit":1,"kind":"spell","prompt":"鹰","answer":"eagle","note":"n.","alternatives":[]},{"id":"u1-spell-02","unit":1,"kind":"spell","prompt":"鳞片（单数）","answer":"scale","note":"n.","alternatives":[]},{"id":"u1-spell-03","unit":1,"kind":"spell","prompt":"羽毛（单数）","answer":"feather","note":"n.","alternatives":[]},{"id":"u1-spell-04","unit":1,"kind":"spell","prompt":"爪子（复数）","answer":"claws","note":"n.","alternatives":[]},{"id":"u1-spell-05","unit":1,"kind":"spell","prompt":"龙","answer":"dragon","note":"n.","alternatives":[]},{"id":"u1-spell-06","unit":1,"kind":"spell","prompt":"美人鱼","answer":"mermaid","note":"n.","alternatives":[]},{"id":"u1-spell-07","unit":1,"kind":"spell","prompt":"角","answer":"horn","note":"n.","alternatives":[]},{"id":"u1-spell-08","unit":1,"kind":"spell","prompt":"窝，巢（单数）","answer":"nest","note":"n.","alternatives":[]},{"id":"u1-read-01","unit":1,"kind":"read","prompt":"audition","answer":"(演员)面试，试演","note":"","alternatives":[]},{"id":"u1-read-02","unit":1,"kind":"read","prompt":"beast","answer":"野兽，猛兽","note":"","alternatives":[]},{"id":"u1-read-03","unit":1,"kind":"read","prompt":"choose","answer":"选择","note":"","alternatives":[]},{"id":"u1-read-04","unit":1,"kind":"read","prompt":"breathe fire","answer":"喷火","note":"","alternatives":[]},{"id":"u1-read-05","unit":1,"kind":"read","prompt":"sail","answer":"航行;驾驶(船只)","note":"","alternatives":[]},{"id":"u1-read-06","unit":1,"kind":"read","prompt":"myth","answer":"神话；神话故事","note":"","alternatives":[]},{"id":"u1-definition-01","unit":1,"kind":"definition","prompt":"Birds have these on their wings.","answer":"feathers","note":"","alternatives":[]},{"id":"u1-definition-02","unit":1,"kind":"definition","prompt":"Some birds make these in trees as their home.","answer":"nests","note":"","alternatives":[]},{"id":"u1-definition-03","unit":1,"kind":"definition","prompt":"Half woman, half fish.","answer":"mermaid","note":"","alternatives":[]},{"id":"u1-definition-04","unit":1,"kind":"definition","prompt":"A unicorn has a long ______ on its head.","answer":"horn","note":"","alternatives":[]},{"id":"u1-definition-05","unit":1,"kind":"definition","prompt":"A dragon has got these on their body, not like a bird or a cat, but like a fish.","answer":"scales","note":"","alternatives":[]},{"id":"u1-sentence-01","unit":1,"kind":"sentence","prompt":"按语序写完整句子。\nisn’t / the / going / monkey / to / Dan / be","answer":"Dan isn’t going to be the monkey.","note":"Dan 不打算扮演猴子。","alternatives":[]},{"id":"u1-sentence-02","unit":1,"kind":"sentence","prompt":"按语序写完整句子。\ngoing / We / aren’t / you / choose / to","answer":"We aren’t going to choose you.","note":"原文为 “We aren’t going to to choose you.” 教师资料中 to 重复，本题按常规语法写一次。","alternatives":[]},{"id":"u1-sentence-03","unit":1,"kind":"sentence","prompt":"按语序写完整句子。\nto / you / Are / the / be / in / going / play","answer":"Are you going to be in the play?","note":"你打算参演吗？","alternatives":[]},{"id":"u1-sentence-04","unit":1,"kind":"sentence","prompt":"按语序写完整句子。\na / Mermaids / got / with / have / tail / fish / scales / big","answer":"Mermaids have got a big fish tail with scales.","note":"美人鱼有一条带鳞片的大鱼尾巴。","alternatives":[]},{"id":"u1-sentence-05","unit":1,"kind":"sentence","prompt":"按语序写完整句子。\naudition / to / go / going / the / to / I’m","answer":"I’m going to go to the audition.","note":"我打算去试演。","alternatives":[]},{"id":"u1-sentence-06","unit":1,"kind":"sentence","prompt":"按语序写完整句子。\nwriter / to / be / famous / a / I’m / going","answer":"I’m going to be a famous writer.","note":"我打算当一名著名作家。","alternatives":[]},{"id":"u1-grammar-01","unit":1,"kind":"grammar","prompt":"补全计划的表达。\nDan isn’t ______ be the monkey.","answer":"going to","note":"","alternatives":[]},{"id":"u1-grammar-02","unit":1,"kind":"grammar","prompt":"将陈述句改为一般疑问句。\nDan is going to be in the play.","answer":"Is Dan going to be in the play?","note":"原文问句为 Are you going to be in the play?","alternatives":[]},{"id":"u2-spell-01","unit":2,"kind":"spell","prompt":"太空","answer":"space","note":"n.","alternatives":[]},{"id":"u2-spell-02","unit":2,"kind":"spell","prompt":"火箭","answer":"rocket","note":"n.","alternatives":[]},{"id":"u2-spell-03","unit":2,"kind":"spell","prompt":"游客","answer":"tourist","note":"n.","alternatives":[]},{"id":"u2-spell-04","unit":2,"kind":"spell","prompt":"地球（留意首字母）","answer":"Earth","note":"n.","alternatives":[]},{"id":"u2-spell-05","unit":2,"kind":"spell","prompt":"空气","answer":"air","note":"n.","alternatives":[]},{"id":"u2-spell-06","unit":2,"kind":"spell","prompt":"月球（留意首字母）","answer":"Moon","note":"n.","alternatives":[]},{"id":"u2-spell-07","unit":2,"kind":"spell","prompt":"工程师","answer":"engineer","note":"n.","alternatives":[]},{"id":"u2-spell-08","unit":2,"kind":"spell","prompt":"宇航员","answer":"astronaut","note":"n.","alternatives":[]},{"id":"u2-spell-09","unit":2,"kind":"spell","prompt":"商人；企业家","answer":"businessman","note":"n.","alternatives":[]},{"id":"u2-read-01","unit":2,"kind":"read","prompt":"future","answer":"将来","note":"","alternatives":[]},{"id":"u2-read-02","unit":2,"kind":"read","prompt":"travel","answer":"旅行","note":"","alternatives":[]},{"id":"u2-read-03","unit":2,"kind":"read","prompt":"transport","answer":"交通工具","note":"","alternatives":[]},{"id":"u2-read-04","unit":2,"kind":"read","prompt":"spaceship","answer":"宇宙飞船","note":"","alternatives":[]},{"id":"u2-definition-01","unit":2,"kind":"definition","prompt":"An ______ is a person who designs or makes machines or electrical things.","answer":"engineer","note":"工程师是设计或制造机器及电器产品的人。","alternatives":[]},{"id":"u2-definition-02","unit":2,"kind":"definition","prompt":"The planet ______ is where we live.","answer":"Earth","note":"地球是我们居住的星球。","alternatives":[]},{"id":"u2-definition-03","unit":2,"kind":"definition","prompt":"An ______ can travel in space.","answer":"astronaut","note":"宇航员可以在太空中旅行。","alternatives":[]},{"id":"u2-definition-04","unit":2,"kind":"definition","prompt":"The ______ goes round our planet. We can see it at night.","answer":"Moon","note":"月球绕着我们的星球转。我们在夜晚能看到它。","alternatives":[]},{"id":"u2-definition-05","unit":2,"kind":"definition","prompt":"A ______ visits another town or country on holiday.","answer":"tourist","note":"游客在假期会去另一个城镇或国家游览。","alternatives":[]},{"id":"u2-definition-06","unit":2,"kind":"definition","prompt":"A man who works in business is called a ______.","answer":"businessman","note":"在商业领域工作的人被称为商人。","alternatives":[]},{"id":"u2-definition-07","unit":2,"kind":"definition","prompt":"A ______ goes very quickly and can take people into space.","answer":"rocket","note":"火箭飞行速度极快，可以把人们送上太空。","alternatives":[]},{"id":"u2-definition-08","unit":2,"kind":"definition","prompt":"______ is the name we give to everything outside Earth's air.","answer":"Space","note":"太空是我们对地球大气层之外一切事物的称呼。","alternatives":[]},{"id":"u2-sentence-01","unit":2,"kind":"sentence","prompt":"按语序写完整句子。\nbuses / There / any / be / won’t / cars / or","answer":"There won’t be any buses or cars.","note":"将来不会再有公交车或小汽车了。","alternatives":[]},{"id":"u2-sentence-02","unit":2,"kind":"sentence","prompt":"按语序写完整句子。\nWill / rocket / fly / Shari's","answer":"Will Shari's rocket fly?","note":"Shari的火箭会飞吗？","alternatives":[]},{"id":"u2-sentence-03","unit":2,"kind":"sentence","prompt":"按语序写完整句子。\nabout / rockets / time / get / next / information / I’ll / more / some","answer":"I’ll get some more information about rockets next time.","note":"下次我会获取更多关于火箭的信息。","alternatives":[]},{"id":"u2-sentence-04","unit":2,"kind":"sentence","prompt":"按语序写完整句子。\nfar / won't / very / It / go","answer":"It won't go very far.","note":"它不会走得太远。","alternatives":[]},{"id":"u2-sentence-05","unit":2,"kind":"sentence","prompt":"按语序写完整句子。\nstars / won't / Shari's / rocket / to / go / the","answer":"Shari's rocket won't go to the stars.","note":"Shari的火箭不会飞到星星上去。","alternatives":[]},{"id":"u2-grammar-01","unit":2,"kind":"grammar","prompt":"用 will 的缩写补全将来时。\nThere ______ be any buses or cars.","answer":"won’t","note":"","alternatives":[]},{"id":"u2-grammar-02","unit":2,"kind":"grammar","prompt":"用一般将来时把句子改成一般疑问句。\nThe rocket will go very far.","answer":"Will the rocket go very far?","note":"原文问句为 Will Shari's rocket fly?","alternatives":[]},{"id":"u3-spell-01","unit":3,"kind":"spell","prompt":"北方（的）","answer":"north","note":"n./adj.","alternatives":[]},{"id":"u3-spell-02","unit":3,"kind":"spell","prompt":"南方（的）","answer":"south","note":"n./adj.","alternatives":[]},{"id":"u3-spell-03","unit":3,"kind":"spell","prompt":"东方（的）","answer":"east","note":"n./adj.","alternatives":[]},{"id":"u3-spell-04","unit":3,"kind":"spell","prompt":"西方（的）","answer":"west","note":"n./adj.","alternatives":[]},{"id":"u3-spell-05","unit":3,"kind":"spell","prompt":"探险家","answer":"explorer","note":"n.","alternatives":[]},{"id":"u3-spell-06","unit":3,"kind":"spell","prompt":"帐篷","answer":"tent","note":"n.","alternatives":[]},{"id":"u3-spell-07","unit":3,"kind":"spell","prompt":"手电筒","answer":"torch","note":"原文写作 torch(flashlight)，两种拼写均可。","alternatives":["flashlight"]},{"id":"u3-spell-08","unit":3,"kind":"spell","prompt":"帆布背包","answer":"rucksack","note":"n.","alternatives":[]},{"id":"u3-spell-09","unit":3,"kind":"spell","prompt":"睡袋","answer":"sleeping bag","note":"n.","alternatives":[]},{"id":"u3-spell-10","unit":3,"kind":"spell","prompt":"营地；野营，露营","answer":"camp","note":"n.","alternatives":[]},{"id":"u3-definition-01","unit":3,"kind":"definition","prompt":"People carry them on their backs. Children often take them to school. You can put things in them.","answer":"rucksack","note":"","alternatives":[]},{"id":"u3-definition-02","unit":3,"kind":"definition","prompt":"People sleep in them. They put them in their tents when they go camping.","answer":"sleeping bag","note":"","alternatives":[]},{"id":"u3-definition-03","unit":3,"kind":"definition","prompt":"It helps you to see in the dark. You take it on camping trips.","answer":"torch","note":"原文也列出 flashlight。","alternatives":["flashlight"]},{"id":"u3-definition-04","unit":3,"kind":"definition","prompt":"It’s a person who travels to a new place to learn about it.","answer":"explorer","note":"","alternatives":[]},{"id":"u3-definition-05","unit":3,"kind":"definition","prompt":"This is a direction. It’s the opposite of south.","answer":"north","note":"","alternatives":[]},{"id":"u3-past-01","unit":3,"kind":"past","prompt":"put","answer":"put","note":"","alternatives":[]},{"id":"u3-past-02","unit":3,"kind":"past","prompt":"break","answer":"broke","note":"","alternatives":[]},{"id":"u3-sentence-01","unit":3,"kind":"sentence","prompt":"按语序写完整句子。\nhaving / in / a / weren't / the / They / wood / picnic","answer":"They weren't having a picnic in the wood.","note":"他们当时没有在树林里野餐。","alternatives":[]},{"id":"u3-sentence-02","unit":3,"kind":"sentence","prompt":"按语序写完整句子。 补上缺少的过去式。\n____ / my / through / a / hole / foot / I\n我把脚伸进了一个洞里。","answer":"I put my foot through a hole.","note":"我把脚伸进了一个洞里。","alternatives":[]},{"id":"u3-sentence-03","unit":3,"kind":"sentence","prompt":"按语序写完整句子。\na / I / up / really / walking / big / hill / was","answer":"I was walking up a really big hill.","note":"我正走上一座非常大的山丘。","alternatives":[]},{"id":"u3-sentence-04","unit":3,"kind":"sentence","prompt":"按语序写完整句子。\nfast / We / a / cross / river / had / really / to","answer":"We had to cross a really fast river.","note":"我们不得不穿过一条水流非常急的河。","alternatives":[]},{"id":"u3-sentence-05","unit":3,"kind":"sentence","prompt":"按语序写完整句子。 补上缺少的过去式。\n____ / week / arm / Dan / his / last\nDan上周摔断了胳膊。","answer":"Dan broke his arm last week.","note":"Dan上周摔断了胳膊。","alternatives":[]},{"id":"u3-grammar-01","unit":3,"kind":"grammar","prompt":"补出表示当时正在进行的动作。\nI ______ up a really big hill.","answer":"was walking","note":"","alternatives":[]},{"id":"u3-grammar-02","unit":3,"kind":"grammar","prompt":"补出表示当时没有进行的动作。\nThey ______ a picnic in the wood.","answer":"weren’t having","note":"原文使用缩写。","alternatives":["were not having"]},{"id":"u3-grammar-03","unit":3,"kind":"grammar","prompt":"用表示过去“不得不”的短语填空。\nWe ______ cross a really fast river.","answer":"had to","note":"","alternatives":[]}]</script>
+<script>
+'use strict';
+const quizId = 'gaoyutong-grade6-kb6-u0-u3-2026-v1';
+const storeKey = 'gao-kb6-u0-u3-review-2026-v1';
+const child = '高语桐';
+const semester = '2026秋';
+const units = ['High technology', 'Beastly Tales', 'Tomorrow’s world', 'The great outdoors'];
+const kinds = {
+  spell:'拼写默写 · 看中文写英文',
+  read:'认读 · 看英文写中文意思',
+  definition:'单词定义 · 根据句意写英文',
+  past:'动词过去式 · 根据原形写过去式',
+  sentence:'连词成句',
+  grammar:'从原句延伸的语法练习'
+};
+const bank = JSON.parse(document.getElementById('bank').textContent);
+const byId = new Map(bank.map((q,i) => [q.id,{...q, number:i+1}]));
+const $ = id => document.getElementById(id);
+const uid = () => crypto.randomUUID();
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const newRound = () => ({answers:{}, marks:{}, method:'typing', graded:false, written:false});
+function readState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storeKey));
+    if (saved?.batches && Array.isArray(saved.history)) return saved;
+  } catch {}
+  return {batches:{},history:[],selected:null};
+}
+const state = readState();
+let roundNo = 1;
+function save() {
+  try { localStorage.setItem(storeKey, JSON.stringify(state)); }
+  catch { $('storage').textContent = '本机存储不可用。请保持本页开启，并同步已完成轮次。'; }
+}
+function addBatch(kind, ids) {
+  const id = uid();
+  state.batches[id] = {id,kind,ids,createdAt:new Date().toISOString(),drafts:{}};
+  state.selected = id;
+  roundNo = 1;
+  save();
+}
+if (!state.batches[state.selected]) addBatch('日常复习',bank.map(q=>q.id));
+function batch() { return state.batches[state.selected]; }
+function snapshot(round) { return state.history.find(h=>h.batchId===batch().id && h.round===round); }
+function draft() { return batch().drafts[roundNo] ??= newRound(); }
+function currentIds() {
+  if (roundNo===1) return batch().ids;
+  return (snapshot(roundNo-1)?.items ?? []).filter(x=>!x.correct).map(x=>x.id);
+}
+function roundAvailable(round) {
+  return round===1 || !!snapshot(round) || !!snapshot(round-1)?.items.some(x=>!x.correct);
+}
+function normalEnglish(value) {
+  return value.trim().replace(/[’‘]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ');
+}
+function normalizeChinese(value) {
+  return value.normalize('NFKC').replace(/[\p{P}\s]/gu,'');
+}
+function correct(q,input) {
+  if (q.kind==='read') {
+    const acceptable = q.answer.split(/[，；;,、]/).flatMap(meaning=>[meaning,meaning.replace(/[（(].*?[）)]/g,'')]);
+    return [q.answer,...acceptable].some(value=>normalizeChinese(value)===normalizeChinese(input));
+  }
+  return [q.answer,...q.alternatives].some(value=>{
+    const a = normalEnglish(value), b = normalEnglish(input);
+    return ['Earth','Moon'].includes(q.answer) ? a===b : a.toLowerCase()===b.toLowerCase();
+  });
+}
+function announce(text) { $('notice').textContent = text; }
+function batchLabel(value) {
+  return value.kind + ' · ' + new Date(value.createdAt).toLocaleString('zh-CN',{hour12:false});
+}
+function showHistory() {
+  const chronological = [...state.history].sort((a,b)=>a.completedAt.localeCompare(b.completedAt)||a.round-b.round);
+  const stats = new Map();
+  for (const h of chronological) for (const item of h.items) {
+    const row = stats.get(item.id) ?? {wrong:0,total:0,streak:0};
+    row.total++;
+    if (item.correct) row.streak++; else {row.wrong++; row.streak=0;}
+    stats.set(item.id,row);
+  }
+  const wrongs = [...stats].filter(([,stat])=>stat.wrong>0).sort((a,b)=>a[1].streak-b[1].streak||b[1].wrong-a[1].wrong);
+  $('retry').disabled = !wrongs.length;
+  $('historySummary').textContent = '已完成 '+chronological.length+' 轮 · 历史错题 '+wrongs.length+' 题';
+  $('history').innerHTML = chronological.reverse().map(h=>{
+    const b = state.batches[h.batchId];
+    return '<li>'+escapeHtml(batchLabel(b))+' · 第'+h.round+'轮 · '+h.items.filter(x=>x.correct).length+'/'+h.items.length+
+      ' 正确 · '+(h.synced?'已同步':'本机记录')+' <button data-history="'+h.batchId+'" data-history-round="'+h.round+'">查看</button></li>';
+  }).join('') || '<li>暂无已完成轮次</li>';
+  $('mistakes').innerHTML = wrongs.map(([id,stat])=>{
+    const q=byId.get(id);
+    const level=stat.streak>=2?'稳定掌握':stat.streak===1?'已订正':'待巩固';
+    return '<li><span class="level">'+level+'</span> · U'+q.unit+' 第'+q.number+'题 · 错 '+stat.wrong+'/'+stat.total+' 次<br>'+escapeHtml(q.prompt)+'</li>';
+  }).join('') || '<li>暂无历史错题</li>';
+}
+function render() {
+  const b = batch(), snap = snapshot(roundNo), d = draft(), ids = currentIds();
+  const method = snap?.method ?? d.method;
+  $('batch').innerHTML = Object.values(state.batches).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(entry=>
+    '<option value="'+entry.id+'">'+escapeHtml(batchLabel(entry))+'</option>').join('');
+  $('batch').value = b.id;
+  $('method').value = method;
+  $('method').disabled = !!snap || d.graded;
+  $('writtenLabel').hidden = method!=='paper'||!!snap||d.graded;
+  $('written').checked = d.written;
+  $('rounds').innerHTML = [1,2,3].map(r=>'<button data-round="'+r+'" aria-current="'+(r===roundNo)+'" '+(!roundAvailable(r)?'disabled':'')+'>第'+r+'轮'+(snapshot(r)?' ✓':'')+'</button>').join('');
+  $('guide').textContent = roundNo===1
+    ? (b.kind==='错题再练'?'第一轮重练本批次的全部历史错题。':'第一轮完成四个单元全卷，筛选只切换显示。')
+    : '本轮只练上一轮仍待巩固的题目。';
+  const selection = $('unit').value;
+  $('printInfo').textContent = b.kind+' · 第'+roundNo+'轮 · '+(selection==='all'?'全部单元':'Unit '+selection);
+  const savedItems = new Map((snap?.items ?? []).map(x=>[x.id,x]));
+  const earlier = [1,2,3].map(r=>new Map((snapshot(r)?.items ?? []).map(x=>[x.id,x.correct])));
+  const showAnswers = !!snap || d.graded;
+  function checkbox(q,r,correctValue,text) {
+    const checked = r===roundNo&&!snap?d.marks[q.id]:earlier[r-1].get(q.id);
+    const enabled = !snap && d.graded && r===roundNo;
+    return '<label><input type="checkbox" data-mark="'+q.id+'" data-value="'+correctValue+'" '+(checked===correctValue?'checked ':'')+(enabled?'':'disabled')+'>'+text+'</label>';
+  }
+  function question(id) {
+    const q=byId.get(id);
+    const field=method==='typing'?'<textarea class="qtext" rows="1" aria-label="第'+q.number+'题作答" data-input="'+id+'" '+(showAnswers?'readonly':'')+' spellcheck="false" autocapitalize="off" autocomplete="off">'+escapeHtml(snap?savedItems.get(id)?.answer:d.answers[id])+'</textarea>':'';
+    const feedback=showAnswers?'<p class="answer"><strong>参考答案</strong>　'+escapeHtml([q.answer,...q.alternatives].join(' / '))+(q.note?'\n'+escapeHtml(q.note):'')+'</p>':'';
+    return '<article class="question"><p class="prompt"><strong>'+q.number+'.</strong> '+escapeHtml(q.prompt)+'</p>'+field+'<span class="paper-line"></span>'+feedback+
+      '<div class="marks">'+[1,2,3].map(r=>'<fieldset><legend>第'+r+'次</legend>'+checkbox(q,r,true,'对')+checkbox(q,r,false,'错')+'</fieldset>').join('')+'</div></article>';
+  }
+  $('questions').innerHTML = units.map((title,u)=>{
+    if (selection!=='all'&&u!==Number(selection)) return '';
+    const active = ids.filter(id=>byId.get(id).unit===u);
+    if (!active.length) return '';
+    return '<section><h2>Unit '+u+' · '+title+'</h2>'+Object.entries(kinds).map(([kind,label])=>{
+      const group=active.filter(id=>byId.get(id).kind===kind);
+      return group.length?'<h3>'+label+'（'+group.length+'）</h3><div class="group">'+group.map(question).join('')+'</div>':'';
+    }).join('')+'</section>';
+  }).join('') || '<p>所选单元在本轮没有题目。</p>';
+  updateProgress();
+  showHistory();
+}
+function updateProgress() {
+  const snap=snapshot(roundNo), d=draft(), ids=currentIds();
+  const answered = ids.filter(id=>d.answers[id]?.trim()).length;
+  const marked = ids.filter(id=>typeof d.marks[id]==='boolean').length;
+  $('progress').textContent = snap
+    ? '已保存 · '+snap.items.filter(x=>x.correct).length+'/'+snap.items.length+' 正确'
+    : d.graded ? '已核对 '+marked+'/'+ids.length : d.method==='paper'?'本轮 '+ids.length+' 题':'已填写 '+answered+'/'+ids.length;
+  document.querySelectorAll('[data-grade]').forEach(button=>button.disabled=!!snap||d.graded||!ids.length);
+  document.querySelectorAll('[data-finish]').forEach(button=>button.disabled=!!snap||!d.graded||!ids.length||marked!==ids.length);
+}
+function grade() {
+  const d=draft(), ids=currentIds();
+  if (d.method==='typing' && ids.some(id=>!d.answers[id]?.trim())) {
+    announce('请先完成本轮全部题目。可切换到全部单元查看。');return;
+  }
+  if (d.method==='paper' && !d.written) {
+    announce('请先勾选已独立手写本轮所有题。');return;
+  }
+  if (d.method==='typing') for (const id of ids) {
+    const q=byId.get(id);
+    // Recognising a meaning may allow equivalent wording. Let the parent mark it.
+    if (q.kind!=='read' || correct(q,d.answers[id])) d.marks[id]=correct(q,d.answers[id]);
+  }
+  d.graded=true;
+  save();render();
+  announce(d.method==='paper'?'请按纸笔答案逐题勾选对错。':'已显示参考答案。请核对自动判断，并为未自动判定的认读题勾选对错。');
+}
+function finish() {
+  const d=draft(), ids=currentIds();
+  if (snapshot(roundNo)||!d.graded||ids.some(id=>typeof d.marks[id]!=='boolean')) return;
+  const items=ids.map(id=>({id,answer:d.method==='typing'?d.answers[id]:'',correct:d.marks[id]}));
+  state.history.push({id:uid(),batchId:batch().id,round:roundNo,method:d.method,completedAt:new Date().toISOString(),items,synced:false});
+  save();render();
+  announce(roundAvailable(roundNo+1)&&roundNo<3?'本轮已保存。可进入下一轮复习待巩固题目。':'本轮已保存。');
+  if (cloudUnlocked) cloudTask(syncHistory);
+}
+for (const [i,title] of units.entries()) $('unit').add(new Option('Unit '+i+' · '+title,String(i)));
+$('newBatch').onclick=()=>{addBatch($('newKind').value,bank.map(q=>q.id));$('unit').value='all';announce('已开启空白全卷。');render();};
+$('retry').onclick=()=>{
+  const wrongs=new Set(state.history.flatMap(h=>h.items.filter(x=>!x.correct).map(x=>x.id)));
+  if (wrongs.size) {addBatch('错题再练',bank.filter(q=>wrongs.has(q.id)).map(q=>q.id));$('unit').value='all';announce('已开启空白错题练习。');render();}
+};
+$('batch').onchange=()=>{state.selected=$('batch').value;roundNo=1;save();announce('');render();};
+$('unit').onchange=render;
+$('print').onclick=()=>window.print();
+$('method').onchange=()=>{draft().method=$('method').value;save();render();};
+$('written').onchange=()=>{draft().written=$('written').checked;save();};
+$('rounds').onclick=e=>{
+  const value=Number(e.target.dataset.round);
+  if(value&&roundAvailable(value)) {roundNo=value;announce('');render();}
+};
+$('history').onclick=e=>{
+  const {history,historyRound}=e.target.dataset;
+  if(history&&state.batches[history]) {state.selected=history;roundNo=Number(historyRound);$('unit').value='all';save();announce('');render();$('rounds').scrollIntoView();}
+};
+$('questions').oninput=e=>{
+  const id=e.target.dataset.input;
+  if(!id||draft().graded||snapshot(roundNo)) return;
+  draft().answers[id]=e.target.value;
+  save();updateProgress();
+};
+$('questions').onchange=e=>{
+  const id=e.target.dataset.mark, d=draft();
+  if(!id||!d.graded||snapshot(roundNo)) return;
+  if(e.target.checked) d.marks[id]=e.target.dataset.value==='true'; else delete d.marks[id];
+  e.target.closest('fieldset').querySelectorAll('input').forEach(el=>el.checked=String(d.marks[id])===el.dataset.value);
+  save();updateProgress();
+};
+document.querySelectorAll('[data-grade]').forEach(btn=>btn.onclick=grade);
+document.querySelectorAll('[data-finish]').forEach(btn=>btn.onclick=finish);
+let clientPromise, cloudUnlocked=false, cloudBusy=false;
+const attempts='quiz_attempts_secure', results='quiz_item_results_secure';
+async function client() {
+  clientPromise ??= import('https://esm.sh/@supabase/supabase-js@2.119.0?bundle')
+    .then(({createClient})=>createClient('https://iqlnwzxmtjjgzisufljd.supabase.co','sb_publishable_jnY3xbWPgPFBd6naW35bXQ_tzZcNOTE'))
+    .catch(error=>{clientPromise=null;throw error;});
+  return clientPromise;
+}
+function data(response) {if(response.error) throw response.error;return response.data;}
+async function authorize(create) {
+  const api=await client();
+  let session=data(await api.auth.getSession()).session;
+  if(!session&&create) session=data(await api.auth.signInAnonymously()).session;
+  if(!session) return {api,user:null,unlocked:false};
+  const user=data(await api.auth.getUser()).user;
+  const access=data(await api.from('family_access').select('user_id').eq('user_id',user.id).maybeSingle());
+  return {api,user,unlocked:!!access};
+}
+function cloudStatus(text) { $('cloud').textContent=text; }
+async function cloudTask(task) {
+  if(cloudBusy) return;
+  cloudBusy=true;
+  for(const id of ['unlock','sync','restore']) $(id).disabled=true;
+  try {await task();}
+  catch {cloudStatus('云端操作未完成。请检查网络或重新解锁后再试，本机记录已保留。');}
+  finally {cloudBusy=false;for(const id of ['unlock','sync','restore']) $(id).disabled=false;}
+}
+async function unlock() {
+  const passphrase=$('secret').value.trim();
+  if(!passphrase) {cloudStatus('请输入原家庭暗号。');return;}
+  $('secret').value='';
+  const {api,unlocked}=await authorize(true);
+  if(!unlocked) {
+    const response=await api.functions.invoke('unlock-family',{body:{passphrase}});
+    if(response.error||response.data?.ok!==true) {cloudStatus('家庭档案未解锁。请确认暗号后重试。');return;}
+  }
+  cloudUnlocked=(await authorize(false)).unlocked;
+  if(cloudUnlocked) await syncHistory();
+  else cloudStatus('家庭档案未解锁。');
+}
+async function syncHistory() {
+  const {api,user,unlocked}=await authorize(false);
+  cloudUnlocked=unlocked;
+  if(!unlocked) {cloudStatus('请先用原家庭暗号解锁。');return;}
+  const push=async()=>{
+    let count=0;
+    for (const h of state.history) {
+      if(h.synced) continue;
+      const b=state.batches[h.batchId];
+      const points=h.items.filter(x=>x.correct).length;
+      const base={created_by:user.id,child_name:child,semester};
+      const attempt={...base,id:h.id,quiz_id:quizId,phase:[b.kind,b.id,h.method].join('|'),
+        round_no:h.round,total_questions:h.items.length,correct_questions:points,
+        score:Number((100*points/h.items.length).toFixed(2)),completed_at:h.completedAt};
+      const existing=data(await api.from(attempts).select('id').eq('id',h.id).maybeSingle());
+      if(!existing) {
+        const inserted=await api.from(attempts).insert(attempt);
+        if(inserted.error?.code!=='23505') data(inserted);
+      }
+      const stored=data(await api.from(results).select('correct_char').eq('attempt_id',h.id));
+      const known=new Set(stored.map(row=>row.correct_char));
+      const missing=h.items.filter(x=>!known.has(x.id)).map(x=>{
+        const q=byId.get(x.id);
+        return {...base,attempt_id:h.id,correct_char:x.id,expected_word:q.answer,question_type:kinds[q.kind],
+          given_answer:x.answer,is_correct:x.correct,answered_at:h.completedAt};
+      });
+      if(missing.length) data(await api.from(results).insert(missing));
+      h.synced=true;count++;save();
+    }
+    showHistory();
+    cloudStatus('家庭档案已连接 · 新同步 '+count+' 轮。');
+  };
+  // Serialise duplicate sync clicks from multiple tabs on this origin.
+  if(navigator.locks) await navigator.locks.request(storeKey,push);
+  else await push();
+}
+async function restoreHistory() {
+  const {api,unlocked}=await authorize(false);
+  cloudUnlocked=unlocked;
+  if(!unlocked) {cloudStatus('请先用原家庭暗号解锁。');return;}
+  const existing = new Set(state.history.map(h=>h.id));
+  let count=0, incomplete=0, offset=0;
+  const allowed=['日常复习','期中复习','期末复习','错题再练'];
+  while(true) {
+    const page=data(await api.from(attempts).select('id,phase,round_no,completed_at,total_questions')
+      .eq('quiz_id',quizId).eq('child_name',child).eq('semester',semester)
+      .order('round_no').order('completed_at').order('id').range(offset,offset+99));
+    const pending=page.filter(row=>!existing.has(row.id));
+    // Fetch a bounded number of item rows per request (at most 5 × 115).
+    for(let index=0;index<pending.length;index+=5) {
+      const group=pending.slice(index,index+5);
+      const rows=data(await api.from(results).select('id,attempt_id,correct_char,given_answer,is_correct')
+        .in('attempt_id',group.map(row=>row.id)).order('id'));
+      for(const a of group) {
+        const [kind,batchId,method]=a.phase.split('|');
+        if(!allowed.includes(kind)||!/^[0-9a-f-]{36}$/.test(batchId)||!['typing','paper'].includes(method)) {incomplete++;continue;}
+        if(state.history.some(h=>h.batchId===batchId&&h.round===a.round_no)) continue;
+        const unique=new Map();
+        for(const row of rows) if(row.attempt_id===a.id&&byId.has(row.correct_char)&&!unique.has(row.correct_char)) {
+          unique.set(row.correct_char,{id:row.correct_char,answer:row.given_answer??'',correct:row.is_correct});
+        }
+        const items=[...unique.values()].sort((x,y)=>byId.get(x.id).number-byId.get(y.id).number);
+        if(!items.length||items.length!==a.total_questions) {incomplete++;continue;}
+        if(a.round_no===1) state.batches[batchId] ??= {id:batchId,kind,ids:items.map(x=>x.id),createdAt:a.completed_at,drafts:{}};
+        const b=state.batches[batchId];
+        const previous=state.history.find(h=>h.batchId===batchId&&h.round===a.round_no-1);
+        if(!b||(a.round_no>1&&!previous)) {incomplete++;continue;}
+        state.history.push({id:a.id,batchId,round:a.round_no,method,completedAt:a.completed_at,items,synced:true});
+        existing.add(a.id);count++;save();
+      }
+    }
+    if(page.length<100) break;
+    offset+=page.length;
+  }
+  render();
+  cloudStatus('云端历史已读取 · 合并 '+count+' 轮。'+(incomplete?' 另有 '+incomplete+' 轮尚无完整明细。':''));
+}
+$('unlock').onclick=()=>cloudTask(unlock);
+$('sync').onclick=()=>cloudTask(syncHistory);
+$('restore').onclick=()=>cloudTask(restoreHistory);
+render();
+cloudTask(async()=>{
+  const {user,unlocked}=await authorize(false);
+  cloudUnlocked=unlocked;
+  if(unlocked) await syncHistory();
+  else if(user) cloudStatus('云端可连接。请用原家庭暗号解锁。');
+});
+</script>
+</body>
+</html>
