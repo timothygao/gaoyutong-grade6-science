@@ -1,0 +1,283 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>几何造图局</title><style>
+:root{--bg:#f3f6f8;--ink:#20334b;--muted:#65758a;--accent:#087f91;--line:#dbe4eb;--orange:#db8b22}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}button{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 15px}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.4;cursor:default}button.primary{background:var(--accent);border-color:var(--accent);color:white;font-weight:700}button.selected{border:2px solid var(--accent);background:#e5f5f5}main{max-width:1080px;margin:auto;padding:24px 18px 45px}header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}h1{font-size:29px;margin:0;letter-spacing:1px}h2{margin:0 0 4px;font-size:23px}h3{margin:0 0 8px;font-size:17px}p{margin:6px 0}.muted{color:var(--muted);font-size:14px}.eyebrow{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:2px}.steps{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:20px 0}.steps button{padding:9px 3px;font-size:13px;min-width:0}.steps .done{color:#16745e;background:#e3f3ed}.steps .active{background:var(--ink);color:white;border-color:var(--ink)}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);gap:16px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:20px}.board{position:relative;margin:14px 0 12px;border:1px solid var(--line);border-radius:13px;background-color:#fcfdfe;background-image:radial-gradient(#dbe4eb 0.8px,transparent .8px);background-size:16px 16px;overflow:hidden}svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}svg .base{stroke:#40546b;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}svg .shade{fill:#a9d7ed;stroke:none}svg .drawn{stroke:#dd8a24;stroke-width:2.8;stroke-dasharray:7 4;fill:none;stroke-linecap:round}svg .accepted{stroke:#0c8a78;stroke-width:2.6;stroke-dasharray:7 4;fill:none}svg .node{fill:white;stroke:#56748c;stroke-width:1.5}svg .node.hot{fill:#f3bd6a;stroke:#ad6513;stroke-width:2.5}svg .hit{fill:transparent;cursor:pointer}svg text{font-size:12px;font-weight:700;fill:#32465b;pointer-events:none;paint-order:stroke;stroke:#fcfdfe;stroke-width:3px;stroke-linejoin:round}.actions{display:flex;flex-wrap:wrap;gap:8px}.msg{min-height:52px;padding:10px 12px;margin:12px 0;background:#edf3f7;border-radius:9px;font-size:14px}.msg.ok{background:#e2f4ee;color:#146650}.msg.warn{background:#fff2db;color:#8b570b}.hint{background:#fff8e9;border-left:3px solid #dd8a24;padding:10px 12px;margin-top:12px;font-size:14px}.choices{display:grid;gap:7px;margin:8px 0}.choices button{text-align:left}.meta{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.meta strong{color:var(--ink)}.next{margin-top:10px;width:100%}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.dash{display:inline-block;width:20px;border-top:2px dashed #dd8a24;vertical-align:middle}.solid{display:inline-block;width:20px;border-top:2px solid #40546b;vertical-align:middle}.dot{display:inline-block;width:10px;height:10px;border:1px solid #56748c;border-radius:50%;vertical-align:middle}.report{margin-top:16px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--muted)}[hidden]{display:none!important}.small{font-size:13px}footer{margin-top:18px;font-size:13px;color:var(--muted)}@media(max-width:700px){main{padding:14px 10px}h1{font-size:25px}.layout{grid-template-columns:1fr}.panel{padding:15px}.steps{gap:4px}.steps button{font-size:11px}.report{overflow-x:auto}}
+</style></head><body><main><header><div><div class="eyebrow">GEOMETRY LAB · 六年级思维训练</div><h1>几何造图局</h1><p class="muted">不是算得快，而是自己造出能算的图形。</p></div><button id="showReport">练习记录</button></header><section class="panel" id="familyCloud" style="margin-top:14px;background:#edf8fb;border-color:#c6e2eb">
+  <strong>☁ 家庭学习档案 · 高语桐</strong>
+  <p class="muted">七关操作会先保存到本机。通过原家庭暗号解锁后，完成关卡的用时、提示、尝试的辅助线及孩子的解释可同步到家庭云端。新一轮不会覆盖旧记录。</p>
+  <div class="actions" style="flex-wrap:wrap">
+    <label>家庭暗号 <input id="familyPass" type="password" autocomplete="off" placeholder="原家庭暗号" style="max-width:155px;padding:8px;border:1px solid #bed4df;border-radius:8px"></label>
+    <button id="familyUnlock" type="button">解锁家庭档案</button>
+    <button id="familySync" type="button">同步本机记录</button>
+    <button id="familyRestore" type="button">从云端恢复历史</button>
+  </div>
+  <p class="muted" id="familyStatus" role="status">本机保存已启用，正在检查云端连接……</p>
+  <div class="actions"><label>历史练习 <select id="familySessions" style="max-width:360px;padding:7px;border-radius:8px"><option value="">无历史练习</option></select></label><button id="familyResume" type="button">打开所选历史</button></div>
+  <small class="muted">独立构造游戏：只上传已通过关卡，不把未尝试的关卡当作错误题。离线仍可继续；联网后再同步。</small>
+</section><nav class="steps" id="steps" aria-label="关卡"></nav><div class="layout"><section class="panel"><div class="eyebrow" id="level"></div><h2 id="title"></h2><p id="task"></p><div class="board"><svg id="svg" viewBox="0 0 360 270" aria-label="可点击端点画辅助线的几何图形"></svg></div><div class="legend"><span><i class="solid"></i> 原图</span><span><i class="dash"></i> 你的辅助线</span><span><i class="dot"></i> 可连接的点</span></div><p class="muted" id="selection">先点一个点，再点另一个点画线。</p><div class="actions"><button id="undo">撤销</button><button id="clear">清除本次画线</button><button id="check" class="primary">检查构造</button></div><div id="msg" class="msg" aria-live="polite">先观察图形，再试着画线。</div></section><aside class="panel"><h3>本关任务</h3><p id="sideTask"></p><div class="meta"><span>用时 <strong id="timer">0:00</strong></span><span>提示 <strong id="hintCount">0</strong></span><span>检查 <strong id="tries">0</strong></span></div><p class="muted">可以尝试、撤销、换一种方法；没有倒计时，也不扣分。</p><button id="hintBtn">给我一点提示</button><div class="hint" id="hintText" hidden></div><div id="reason" hidden><h3 style="margin-top:20px">为什么这样画？</h3><p id="reasonQ"></p><div class="choices" id="choices"></div></div><div id="reflection" hidden><h3 style="margin-top:18px">说说你的发现</h3><p id="reflectionText"></p><textarea id="note" rows="2" placeholder="可选：用自己的话写一句" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;resize:vertical"></textarea></div><button class="primary next" id="next" disabled>下一关</button></aside></div><section id="report" class="panel report" hidden><h2>本次练习记录</h2><p class="muted">记录的是本游戏中的操作表现，不是正式的能力评分。请结合孩子口头解释判断。</p><div id="reportTable"></div><div class="actions" style="margin-top:12px"><button id="export">下载练习记录（TXT）</button><button id="restart">开始新一轮</button></div></section><footer>家长观察：先不提示方法。若孩子找到游戏未预设的有效画法，请保留其思路，并用纸笔核实；本游戏只自动识别指定构造。</footer></main><script>
+const levels=[
+{group:'找 · 01',name:'把圆弧补完整',short:'半圆',task:'图中只有一段圆弧。补上一条线，让它成为一个可以算面积的半圆。',side:'找到圆弧的两个端点，补出必要的直线。',pts:{A:[60,165],B:[300,165],C:[180,45],O:[180,165],P:[180,235]},base:['M60 165 A120 120 0 0 1 300 165'],solutions:[{edges:['AB']},{edges:['AO','BO']}],hints:['半圆除了弧线，还需要什么边？','连接圆弧两端，想想这条线经过哪里。'],reflection:'你补的线为什么是直径？'},
+{group:'找 · 02',name:'圆心藏在哪里？',short:'找圆心',task:'补两条直线，把这段弧变成四分之一圆。注意：不是随便连接一个角就可以。',side:'找出正确的圆心，再把圆心与弧的两个端点相连。',pts:{A:[85,210],B:[245,50],C:[85,50],D:[245,210],E:[165,130]},base:['M85 210 A160 160 0 0 0 245 50'],solutions:[{edges:['AC','BC']}],hints:['想象这条弧继续画成一个整圆。圆心在哪里？','弧线鼓向右下方，圆心应在左上方；两条半径夹角为90°。'],reflection:'为什么右下角的点不是这段弧的圆心？'},
+{group:'补 · 03',name:'造一个小扇形',short:'小扇形',task:'这段弧比四分之一圆更短。试着补出一个八分之一圆（45°扇形）。',side:'不必计算。让两条半径和现有弧线围成一个规则扇形。',pts:{A:[85,55],B:[198.137,101.863],C:[85,215],D:[198.137,55],E:[245,215],F:[85,135]},base:['M85 55 A160 160 0 0 1 198.137 101.863'],solutions:[{edges:['AC','BC']}],hints:['扇形的两条直边都是半径，长度必须相等。','圆心在左下方。试着把它分别与弧的两个端点相连。'],reflection:'你是根据哪些线索找到圆心的？'},
+{group:'补 · 04',name:'让两段弧各自成形',short:'两段弧',task:'蓝色区域不规则。先不算面积，请补出两个半圆的直边，让它们各自成为一个完整图形。',side:'不要直接盯着蓝色的形状。试着把它背后的两个规则图形画出来。',pts:{A:[55,220],B:[295,100],C:[295,220],D:[247,124],E:[175,220],F:[295,160]},base:['M55 220 A120 120 0 0 1 295 220','M295 100 A60 60 0 0 0 295 220','M55 220 L295 100'],shade:['M55 220 A120 120 0 0 1 247 124 Z','M247 124 A120 120 0 0 1 295 220 A60 60 0 0 1 247 124 Z','M247 124 A60 60 0 0 1 295 100 Z'],solutions:[{edges:['AC','BC']},{edges:['AE','CE','BC']},{edges:['AC','BF','CF']},{edges:['AE','CE','BF','CF']}],hints:['找两条弧线各自的端点。半圆的直径应该在哪里？','大半圆的直径连接A和C，小半圆的直径连接B和C。'],reason:{q:'两个半圆面积相加后，多算的区域合起来是什么？',opts:['一个三角形（ABC）','一个大半圆','一个小半圆','没有多算'],correct:0,explain:'两个半圆面积之和减去三角形ABC面积，就得到蓝色总面积。重叠的区域被多算一次。'},reflection:'哪些地方被算了两次？哪些地方虽然没重叠，却不是要求的面积？'},
+{group:'补 · 05',name:'把隐藏的边界画出来',short:'藏边界',task:'蓝色由两块不规则图形组成。补出大小两个四分之一圆的缺失边界，再让它们和现有直线组成一个完整的长方形。',side:'把弧线想象成扇形的外边缘。注意两个圆心不在同一个位置。',pts:{A:[75,225],B:[75,135],C:[255,135],D:[255,225],E:[75,45],F:[165,135]},base:['M75 225 L75 45','M75 45 A180 180 0 0 1 255 225','M165 135 A90 90 0 0 0 255 225','M75 135 L165 135'],shade:['M75 45 A180 180 0 0 1 230.885 135 L75 135 Z','M165 135 L230.885 135 A180 180 0 0 1 255 225 A90 90 0 0 1 165 135 Z'],solutions:[{edges:['AD','CF','CD']},{edges:['AD','BC','CD']}],hints:['大圆弧的圆心在左下角，小圆弧的圆心在右侧。','补出AD、FC和CD，观察两个扇形与长方形的关系。'],reason:{q:'要得到蓝色面积，下面哪个关系正确？',opts:['大扇形 − 小扇形','大扇形 + 小扇形 − 长方形ABCD','长方形 − 大扇形','大扇形 + 小扇形'],correct:1,explain:'大小两个扇形相加后，多出来的部分恰好组成长方形ABCD。'},reflection:'如果你刚才只盯着蓝色部分，为什么会比较难算？'},
+{group:'换 · 06',name:'同一个梯形，两种思路',short:'换思路',task:'这是一个直角梯形。已知两条平行边和高（具体数字省略）。先把它分成两个面积可算的图形，再用不同类型的分法做一次。',side:'两次画法都应该只用一条辅助线，但分出来的图形类型要不同。',pts:{A:[80,65],B:[230,65],C:[300,205],D:[80,205],E:[230,205],F:[155,205]},base:['M80 65 H230 L300 205 H80 Z'],solutions:[{edges:['BE'],type:'rect',label:'长方形 + 三角形'},{edges:['AC'],type:'tri',label:'两个三角形'},{edges:['BD'],type:'tri',label:'两个三角形'}],multi:true,hints:['可以从上底的端点向下底作一条高。还可以想想对角线。','一种方法得到长方形和三角形，另一种方法得到两个三角形。'],reflection:'你更喜欢哪一种分法？为什么？'},
+{group:'选 · 07',name:'终极挑战：从哪儿下手？',short:'独立挑战',task:'蓝色有两块。图中有一段半圆弧和一段较短的圆弧。请自己添加必要的直线，让它们成为可计算的规则图形。',side:'已知上方的两个端点等高，左侧两个端点在同一竖线上，斜线与水平线夹角45°。寻找一个能同时用上两条弧的构造。',pts:{A:[65,45],B:[265,45],D:[65,245],P:[123.579,186.421],Q:[165,145],O:[65,145],F:[165,45]},base:['M65 45 A100 100 0 0 1 65 245','M65 45 A200 200 0 0 0 123.579 186.421','M65 245 L165 145'],shade:['M65 45 A100 100 0 0 1 165 145 L123.579 186.421 A200 200 0 0 1 65 45 Z','M65 245 L165 145 A100 100 0 0 1 65 245 Z'],solutions:[{edges:['AD','AB','BQ']},{edges:['AD','AB','BP']},{edges:['AD','AB','BD']},{edges:['AO','DO','AB','BQ']},{edges:['AO','DO','AB','BP']},{edges:['AO','DO','AB','BD']}],hints:['先想较容易看出的半圆。另一段弧可能属于哪一种规则扇形？','把A、B、D想象成一个等腰直角三角形。较短圆弧的圆心在B。','补出AD、AB、BQ（或把斜线延长到B），就能同时看到半圆、45°扇形和三角形。'],reason:{q:'蓝色面积可以怎样表示？',opts:['半圆 − 45°扇形','半圆 + 45°扇形 − 三角形ABD','三角形ABD − 半圆','半圆 + 45°扇形'],correct:1,explain:'两个规则图形的面积相加，再减去由多算部分构成的三角形ABD，留下的就是蓝色部分。'},reflection:'如果一开始没有想到画三角形，你是怎样找到新思路的？'}
+];
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';const key=(a,b)=>(a+b).split('').sort().join('');const norm=e=>key(e[0],e[1]);levels.forEach(l=>l.solutions.forEach(s=>s.edges=s.edges.map(norm)));
+let index=0, state=levels.map(()=>({edges:[],selected:null,hints:0,tries:0,reasonTries:0,methods:[],passed:false,drawOK:false,choice:null,note:'',time:0,started:false,attemptLog:[]})), stamp=Date.now();
+const L=()=>levels[index], S=()=>state[index];function tick(){const now=Date.now();if(S().started&&!S().passed)S().time+=(now-stamp)/1000;stamp=now;const s=Math.floor(S().time);$('timer').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+setInterval(tick,250);
+function svgEl(tag,attrs){let e=document.createElementNS(NS,tag);for(let [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;}
+function line(e,cls){const a=L().pts[e[0]],b=L().pts[e[1]];return svgEl('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:cls});}
+function draw(){let svg=$('svg');svg.replaceChildren();let l=L(),s=S();for(let d of l.shade||[])svg.append(svgEl('path',{d,class:'shade'}));for(let d of l.base)svg.append(svgEl('path',{d,class:'base'}));for(let e of s.edges)svg.append(line(e,s.drawOK?'accepted':'drawn'));for(let [name,[x,y]] of Object.entries(l.pts)){let g=svgEl('g',{role:'button','aria-label':'点'+name,tabindex:s.drawOK?-1:0});g.append(svgEl('circle',{cx:x,cy:y,r:13,class:'hit'}));g.append(svgEl('circle',{cx:x,cy:y,r:4.6,class:'node'+(s.selected===name?' hot':'')}));let t=svgEl('text',{x:x+8,y:y-8});t.textContent=name;g.append(t);g.addEventListener('click',()=>tap(name));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(name)}});svg.append(g);} $('selection').textContent=s.drawOK?'构造已通过。':s.selected?'已选 '+s.selected+'，再选一个点。':'先点一个点，再点另一个点画线。';$('undo').disabled=s.drawOK||!s.edges.length;$('clear').disabled=s.drawOK||(!s.edges.length&&!s.selected);$('check').disabled=s.drawOK;}
+function tap(p){let s=S();if(s.drawOK)return;if(!s.selected){s.selected=p;}else if(s.selected===p){s.selected=null;}else{let e=key(s.selected,p);if(!s.edges.includes(e))s.edges.push(e);else s.edges=s.edges.filter(x=>x!==e);s.selected=null;}draw();}
+function message(text,kind=''){ $('msg').textContent=text;$('msg').className='msg '+kind;S().lastMsg=text;S().lastKind=kind;}
+function stats(){ $('hintCount').textContent=S().hints;$('tries').textContent=S().tries;}
+function finish(){let s=S();tick();s.passed=true;$('hintBtn').disabled=true;$('next').disabled=false;$('reflection').hidden=false;$('reflectionText').textContent=L().reflection;renderNav();renderReport();}
+function check(){let l=L(),s=S();if(s.drawOK)return;s.tries++;s.attemptLog.push(s.edges.join(', ')||'未画线');stats();let match=l.solutions.find(sol=>sol.edges.length===s.edges.length&&sol.edges.every(e=>s.edges.includes(e)));if(!match){let partial=l.solutions.some(sol=>s.edges.every(e=>sol.edges.includes(e)));message(partial?'这个方向可以继续试。必要的线还没有补全。':'这组线不是本关预设的有效构造。看看每条线是否必要，或换一种连接方式。若你有其他合理解法，可以请家长核实。','warn');return;}if(l.multi){if(s.methods.some(m=>m.type===match.type)){message('这还是同一类分法。请试另一类图形组合。','warn');return;}s.methods.push({type:match.type,label:match.label,edges:[...s.edges]});if(s.methods.length<2){s.edges=[];s.selected=null;message('第一种方法成立：'+match.label+'。现在换一种类型的分法！','ok');draw();return;}}
+s.drawOK=true;s.selected=null;draw();if(l.reason){message('构造正确！再想想这些图形的面积之间有什么关系。','ok');showReason();}else{message(l.multi?'两种构造都成立！你成功换了一种思路。':'构造正确！现在这个图形已经可以用熟悉的面积公式处理。','ok');finish();}}
+function showReason(){let l=L(),s=S();$('reason').hidden=!l.reason||!s.drawOK;if(!l.reason)return;$('reasonQ').textContent=l.reason.q;$('choices').replaceChildren();l.reason.opts.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;if(s.choice===i)b.className='selected';b.disabled=s.passed;b.onclick=()=>{s.reasonTries++;s.choice=i;if(i===l.reason.correct){message(l.reason.explain,'ok');finish();}else message('再看一看蓝色区域：哪些被重复算了，哪些不需要？','warn');showReason();};$('choices').append(b);});}
+function renderNav(){let root=$('steps');root.replaceChildren();levels.forEach((l,i)=>{let b=document.createElement('button');b.textContent=(i+1)+' '+l.short+(state[i].passed?' ✓':'');b.className=i===index?'active':state[i].passed?'done':'';b.disabled=i>0&&!state[i-1].passed&&!state[i].started;b.onclick=()=>load(i);root.append(b);});}
+function load(i){tick();index=i;let l=L(),s=S();s.started=true;stamp=Date.now();$('level').textContent=l.group+' / '+(i+1)+' OF '+levels.length;$('title').textContent=l.name;$('task').textContent=l.task;$('sideTask').textContent=l.side;$('hintText').hidden=!s.hints;$('hintText').textContent=s.hints?l.hints[s.hints-1]:'';$('hintBtn').disabled=s.hints>=l.hints.length||s.passed;$('reflection').hidden=!s.passed;$('reflectionText').textContent=l.reflection;$('note').value=s.note;$('next').disabled=!s.passed;$('next').textContent=i===levels.length-1?'查看本次练习记录':'下一关';message(s.lastMsg||'先观察图形，再试着画线。',s.lastKind||'');stats();renderNav();draw();showReason();tick();}
+$('undo').onclick=()=>{S().edges.pop();S().selected=null;draw()};$('clear').onclick=()=>{S().edges=[];S().selected=null;draw()};$('check').onclick=check;$('hintBtn').onclick=()=>{let s=S(),l=L();if(s.hints<l.hints.length){$('hintText').hidden=false;$('hintText').textContent=l.hints[s.hints++];stats();$('hintBtn').disabled=s.hints>=l.hints.length;}};$('note').oninput=e=>{S().note=e.target.value;renderReport()};$('next').onclick=()=>{if(!S().passed)return;if(index<levels.length-1)load(index+1);else showReport()};
+function status(s){return !s.started?'未开始':!s.passed?'未完成':s.hints?'提示后完成':s.tries>(s.methods.length===2?2:1)||s.reasonTries>1?'尝试后独立完成':'独立通过（无提示）';}function renderReport(){let root=$('reportTable');root.replaceChildren();let t=document.createElement('table');t.innerHTML='<thead><tr><th>关卡</th><th>结果</th><th>提示</th><th>检查</th><th>用时</th></tr></thead>';let body=document.createElement('tbody');levels.forEach((l,i)=>{let s=state[i],r=document.createElement('tr');[`${i+1} ${l.short}`,status(s),s.hints,s.tries,Math.round(s.time)+'秒'].forEach(x=>{let c=document.createElement('td');c.textContent=x;r.append(c)});body.append(r)});t.append(body);root.append(t);}
+function showReport(){tick();renderReport();$('report').hidden=false;$('report').scrollIntoView({behavior:'smooth'});}$('showReport').onclick=showReport;$('export').onclick=()=>{tick();let txt='几何造图局｜练习记录\n'+new Date().toLocaleString()+'\n\n'+levels.map((l,i)=>{let s=state[i];return `${i+1}. ${l.name}\n结果：${status(s)}；用时：${Math.round(s.time)}秒；提示：${s.hints}；构造检查：${s.tries}；关系选择尝试：${s.reasonTries}\n提交过的辅助线：${s.attemptLog.join(' / ')||'无'}\n有效分法：${s.methods.map(m=>m.label+'('+m.edges.join(',')+')').join(' / ')||s.edges.join(',')}\n孩子的解释：${s.note||'未填写'}\n`;}).join('\n');let url=URL.createObjectURL(new Blob(['\ufeff',txt],{type:'text/plain;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='几何造图局-练习记录.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('restart').onclick=()=>{if(confirm('开始新一轮会清空当前记录，确认吗？'))location.reload()};
+/* ===== 家庭数学云端档案（不改变原七关题库、画线判定） ===== */
+const GEO_QUIZ='gaoyutong-grade6-math-geometry-lab-v1';
+const GEO_NAME='高语桐', GEO_TERM='2026秋';
+const GEO_DATA_KEY='gaoyutong-geometry-lab-session-v1';
+const GEO_ARCHIVE_KEY='gaoyutong-geometry-lab-archives-v1';
+const GEO_URL='https://iqlnwzxmtjjgzisufljd.supabase.co';
+const GEO_PUBLIC='sb_publishable_jnY3xbWPgPFBd6naW35bXQ_tzZcNOTE';
+let geoSessionId='',geoStartedAt='',geoRound=1,geoArchives=[];
+let geoClient=null,geoUser=null,geoUnlocked=false,geoBusy=false,geoLoading=null,geoQueued=null;
+const geoStatus=t=>{const el=$('familyStatus');if(el)el.textContent=t;};
+function geoUUID(){
+ if(globalThis.crypto?.randomUUID)return globalThis.crypto.randomUUID();
+ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const x=Math.random()*16|0;return(c==='x'?x:(x&3|8)).toString(16)});
+}
+function geoRead(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback;}catch{return fallback}}
+function geoTemplate(){return levels.map(()=>({edges:[],selected:null,hints:0,tries:0,reasonTries:0,methods:[],passed:false,drawOK:false,choice:null,note:'',time:0,started:false,attemptLog:[]}));}
+function geoValidLevels(a){return Array.isArray(a)&&a.length===7&&a.every(x=>x&&Array.isArray(x.edges)&&Array.isArray(x.attemptLog)&&typeof x.passed==='boolean')}
+function geoCurrent(){return {id:geoSessionId,startedAt:geoStartedAt,roundNo:geoRound,activeIndex:index,levels:state};}
+function geoSave(){
+ try{
+  if(!geoSessionId)return;
+  localStorage.setItem(GEO_DATA_KEY,JSON.stringify(geoCurrent()));
+  localStorage.setItem(GEO_ARCHIVE_KEY,JSON.stringify(geoArchives));
+ }catch(e){geoStatus('本机保存失败：'+e.message+'。请使用“下载练习记录”备份。');}
+}
+function geoProgress(a){return (a.levels||[]).some(x=>x.passed||x.tries>0||x.hints>0||x.edges.length||x.note||x.time>10);}
+function geoLoadLocal(){
+ geoArchives=geoRead(GEO_ARCHIVE_KEY,[]);
+ if(!Array.isArray(geoArchives))geoArchives=[];
+ geoArchives=geoArchives.filter(x=>x&&typeof x.id==='string'&&geoValidLevels(x.levels));
+ const a=geoRead(GEO_DATA_KEY,null);
+ if(a&&typeof a.id==='string'&&geoValidLevels(a.levels)){
+   geoSessionId=a.id;geoStartedAt=a.startedAt||new Date().toISOString();geoRound=Number(a.roundNo)||1;
+   state=a.levels;index=Math.max(0,Math.min(6,Number(a.activeIndex)||0));
+ }else{
+   geoSessionId=geoUUID();geoStartedAt=new Date().toISOString();geoRound=1;
+ }
+ stamp=Date.now();
+}
+function geoArchiveActive(){
+ const cur=geoCurrent();
+ if(geoProgress(cur)&&!geoArchives.some(x=>x.id===cur.id))geoArchives.push(JSON.parse(JSON.stringify(cur)));
+}
+function geoNewRound(){
+ if(!confirm('开始新的一轮？当前练习会保存在本机历史中，已同步的成绩也会保留。'))return;
+ tick();geoArchiveActive();
+ geoRound+=1;geoSessionId=geoUUID();geoStartedAt=new Date().toISOString();
+ state=geoTemplate();index=0;stamp=Date.now();
+ $('report').hidden=true;load(0);geoSave();geoRenderSessions();
+ geoStatus('新一轮已开启，原有练习记录已保留。');
+}
+function geoRenderSessions(){
+ const el=$('familySessions');if(!el)return;
+ const prev=el.value;el.replaceChildren();
+ const list=[geoCurrent(),...geoArchives.slice().reverse()];
+ for(const a of list){
+  const o=document.createElement('option');
+  o.value=a.id;
+  const passed=a.levels.filter(x=>x.passed).length;
+  o.textContent=(a.id===geoSessionId?'当前 · ':'历史 · ')+a.startedAt.slice(0,10)+' · '+passed+'/7关 · 第'+a.roundNo+'轮';
+  el.append(o);
+ }
+ if([...el.options].some(o=>o.value===prev))el.value=prev;
+}
+function geoResume(){
+ const selected=$('familySessions').value;
+ if(!selected||selected===geoSessionId){geoStatus('已经在当前练习中。');return;}
+ const pos=geoArchives.findIndex(x=>x.id===selected);
+ if(pos<0)return;
+ if(!confirm('继续所选历史练习？当前进度会先保存在历史中，不会被删除。'))return;
+ tick();
+ const archived=geoArchives.splice(pos,1)[0];
+ geoArchiveActive();
+ geoSessionId=archived.id;geoStartedAt=archived.startedAt;geoRound=archived.roundNo||1;
+ state=archived.levels;index=Math.max(0,Math.min(6,archived.activeIndex||0));stamp=Date.now();
+ $('report').hidden=true;load(index);geoSave();geoRenderSessions();
+ geoStatus('已打开历史练习；可继续未通过的关卡。');
+}
+function geoRecord(s){return {passed:s.passed,time:Math.round(s.time*10)/10,hints:s.hints,tries:s.tries,reasonTries:s.reasonTries,edges:s.edges.slice(),attemptLog:s.attemptLog.slice(),methods:s.methods.map(m=>({...m})),choice:s.choice,note:s.note||'',started:s.started};}
+function geoSignature(s){return JSON.stringify(geoRecord(s));}
+async function geoConnect(){
+ if(geoLoading)return geoLoading;
+ geoLoading=(async()=>{
+  if(!window.supabase)await new Promise((resolve,reject)=>{
+   const tag=document.createElement('script');
+   tag.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0';
+   tag.onload=resolve;tag.onerror=()=>reject(Error('网络组件未加载'));document.head.appendChild(tag);
+  });
+  if(!geoClient)geoClient=window.supabase.createClient(GEO_URL,GEO_PUBLIC,{auth:{persistSession:true,autoRefreshToken:true}});
+  let a=await geoClient.auth.getSession();if(a.error)throw a.error;
+  if(!a.data.session){a=await geoClient.auth.signInAnonymously();if(a.error)throw a.error;}
+  const u=await geoClient.auth.getUser();if(u.error||!u.data.user)throw u.error||Error('尚未获取登录状态');
+  geoUser=u.data.user;
+  const access=await geoClient.from('family_access').select('user_id').eq('user_id',geoUser.id).maybeSingle();
+  if(access.error)throw access.error;
+  geoUnlocked=!!access.data;
+  geoStatus(geoUnlocked?'家庭云端已解锁；可自动同步关卡记录。':'云端已连接，请使用原家庭暗号解锁。');
+ })();
+ try{await geoLoading}finally{geoLoading=null}
+}
+async function geoUnlock(){
+ if(geoBusy)return;
+ geoBusy=true;
+ let success=false;
+ try{
+  await geoConnect();
+  if(!geoUnlocked){
+   const pass=$('familyPass').value.trim();if(!pass)throw Error('请输入原家庭暗号');
+   const r=await geoClient.functions.invoke('unlock-family',{body:{passphrase:pass}});
+   if(r.error||r.data?.ok!==true)throw r.error||Error(r.data?.error||'家庭暗号错误');
+   const v=await geoClient.from('family_access').select('user_id').eq('user_id',geoUser.id).maybeSingle();
+   if(v.error)throw v.error;geoUnlocked=!!v.data;
+  }
+  if(!geoUnlocked)throw Error('未取得家庭档案访问权限');
+  $('familyPass').value='';success=true;geoStatus('家庭档案已解锁。');
+ }catch(e){geoStatus('解锁未完成：'+e.message+'。本机记录不受影响。')}finally{geoBusy=false}
+ if(success)await geoSync();
+}
+async function geoSync(){
+ if(geoBusy)return;
+ geoBusy=true;
+ try{
+  await geoConnect();
+  if(!geoUnlocked){geoStatus('请先输入家庭暗号解锁；游戏仍会保存在本机。');return;}
+  let count=0;
+  const all=[geoCurrent(),...geoArchives];
+  for(const sess of all){
+   if(!geoValidLevels(sess.levels))continue;
+   for(let i=0;i<7;i++){
+    const value=sess.levels[i];if(!value.passed)continue;
+    const signature=geoSignature(value);
+    if(value._geoSyncSignature===signature)continue;
+    if(value._geoPendingSignature!==signature||!value._geoPendingId){
+      value._geoPendingId=geoUUID();value._geoPendingSignature=signature;
+    }
+    geoSave();
+    const attemptId=value._geoPendingId;
+    let a=await geoClient.from('quiz_attempts_secure').select('id').eq('id',attemptId).maybeSingle();
+    if(a.error)throw a.error;
+    if(!a.data){
+     a=await geoClient.from('quiz_attempts_secure').insert({
+      id:attemptId,created_by:geoUser.id,child_name:GEO_NAME,quiz_id:GEO_QUIZ,semester:GEO_TERM,
+      phase:'几何造图局|第'+(i+1)+'关',round_no:sess.roundNo||1,total_questions:1,correct_questions:1,
+      score:100,completed_at:new Date().toISOString()
+     });
+     if(a.error)throw a.error;
+    }
+    let b=await geoClient.from('quiz_item_results_secure').select('id').eq('attempt_id',attemptId).limit(1);
+    if(b.error)throw b.error;
+    if(!(b.data||[]).length){
+      b=await geoClient.from('quiz_item_results_secure').insert({
+       attempt_id:attemptId,created_by:geoUser.id,child_name:GEO_NAME,semester:GEO_TERM,
+       correct_char:'G'+String(i+1).padStart(2,'0'),expected_word:levels[i].name,
+       question_type:'geometry_construction',given_answer:JSON.stringify({
+         game:'几何造图局',version:1,sessionId:sess.id,sessionStartedAt:sess.startedAt,
+         roundNo:sess.roundNo,levelIndex:i,levelName:levels[i].name,record:geoRecord(value)
+       }),is_correct:true,answered_at:new Date().toISOString()
+      });
+      if(b.error)throw b.error;
+    }
+    const verified=await geoClient.from('quiz_item_results_secure').select('id').eq('attempt_id',attemptId).limit(1);
+    if(verified.error||!(verified.data||[]).length)throw verified.error||Error('关卡记录上传后未能验证');
+    value._geoSyncSignature=signature;delete value._geoPendingId;delete value._geoPendingSignature;count++;geoSave();
+   }
+  }
+  geoStatus('云端同步完成：新增 '+count+' 条已通过关卡记录；未通过关卡和草稿仍保存在本机。');
+ }catch(e){geoStatus('同步未完成：'+e.message+'；本机记录保留，请联网后重试。')}finally{geoBusy=false;geoRenderSessions()}
+}
+async function geoRestore(){
+ if(geoBusy)return;
+ geoBusy=true;
+ try{
+  await geoConnect();if(!geoUnlocked)throw Error('请先解锁家庭档案');
+  let attempts=[];
+  for(let offset=0;offset<2000;offset+=200){
+    const a=await geoClient.from('quiz_attempts_secure').select('id,completed_at,round_no')
+      .eq('quiz_id',GEO_QUIZ).eq('child_name',GEO_NAME).order('completed_at',{ascending:false})
+      .range(offset,offset+199);
+    if(a.error)throw a.error;attempts.push(...a.data);
+    if(a.data.length<200)break;
+  }
+  const groups=new Map(),lookup=new Map(attempts.map(a=>[a.id,a]));
+  for(let offset=0;offset<attempts.length;offset+=30){
+    const ids=attempts.slice(offset,offset+30).map(x=>x.id);
+    const q=await geoClient.from('quiz_item_results_secure')
+      .select('attempt_id,given_answer').in('attempt_id',ids).limit(300);
+    if(q.error)throw q.error;
+    for(const row of q.data||[]){
+     let item;try{item=JSON.parse(row.given_answer||'{}')}catch{continue}
+     const sid=item.sessionId,i=item.levelIndex,record=item.record;
+     if(typeof sid!=='string'||sid.length<8||!Number.isInteger(i)||i<0||i>6||!record?.passed)continue;
+     let group=groups.get(sid);
+     if(!group){group={id:sid,startedAt:item.sessionStartedAt||lookup.get(row.attempt_id)?.completed_at||new Date().toISOString(),roundNo:item.roundNo||1,activeIndex:i,levels:geoTemplate(),_at:Array(7).fill('')};groups.set(sid,group);}
+     const at=lookup.get(row.attempt_id)?.completed_at||'';
+     if(at>=group._at[i]){
+       group._at[i]=at;
+       group.levels[i]={...geoTemplate()[i],...record,drawOK:true,passed:true,started:true,
+         _geoSyncSignature:JSON.stringify(record)};
+       group.activeIndex=Math.max(group.activeIndex,i);
+     }
+    }
+  }
+  let created=0,merged=0;
+  for(const item of groups.values()){
+   const existing=item.id===geoSessionId?geoCurrent():geoArchives.find(x=>x.id===item.id);
+   if(!existing){
+     delete item._at;geoArchives.push(item);created++;
+   }else{
+     for(let i=0;i<7;i++){
+       if(!existing.levels[i].passed&&item.levels[i].passed){existing.levels[i]=item.levels[i];merged++;}
+     }
+   }
+  }
+  geoSave();geoRenderSessions();
+  if(merged)load(index);
+  geoStatus('从云端恢复：新增 '+created+' 份历史练习，补回 '+merged+' 个已通过关卡。可在“历史练习”中选择继续，不覆盖当前草稿。');
+ }catch(e){geoStatus('恢复未完成：'+e.message+'。本机数据仍保留。')}finally{geoBusy=false}
+}
+function geoAutoSync(){
+ if(geoQueued)clearTimeout(geoQueued);
+ if(geoUnlocked)geoQueued=setTimeout(()=>{geoQueued=null;geoSync()},1200);
+}
+geoLoadLocal();
+load(index);
+geoSave();geoRenderSessions();
+$('familyUnlock').onclick=geoUnlock;
+$('familySync').onclick=geoSync;
+$('familyRestore').onclick=geoRestore;
+$('familyResume').onclick=geoResume;
+$('familyPass').addEventListener('keydown',e=>{if(e.key==='Enter')geoUnlock();});
+$('restart').onclick=geoNewRound;
+document.addEventListener('click',()=>setTimeout(geoSave,0),true);
+document.addEventListener('input',e=>{setTimeout(geoSave,0);if(e.target?.id==='note')geoAutoSync()},true);
+document.addEventListener('change',()=>setTimeout(geoSave,0),true);
+window.addEventListener('pagehide',()=>{tick();geoSave();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){tick();geoSave();}});
+setInterval(geoSave,12000);
+geoConnect().then(()=>{if(geoUnlocked)geoSync()}).catch(e=>geoStatus('云端暂时不可用：'+e.message+'；本机仍可正常玩。'));
+
+</script></body></html>
