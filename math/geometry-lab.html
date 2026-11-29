@@ -40,7 +40,7 @@
 <textarea id="constructExplain" rows="2" placeholder="我先发现……，所以决定添加……，这能把图形变成……" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:9px"></textarea>
 <div class="parent-review" id="parentReview" hidden><strong>系统不认识，也可能是好方法</strong>
 <p class="muted">请把自己的思路写在上面。家长需要检查辅助线是否真正形成可计算的图形、相关长度和角度是否成立，而不是只看画得像不像。</p>
-<button id="parentApprove" type="button">家长检查后确认这个构造成立</button></div><div id="msg" class="msg" aria-live="polite">先观察图形，再试着画线。</div></section><aside class="panel"><h3>本关任务</h3><p id="sideTask"></p><div class="meta"><span>用时 <strong id="timer">0:00</strong></span><span>提示 <strong id="hintCount">0</strong></span><span>检查 <strong id="tries">0</strong></span></div><p class="muted">可以尝试、撤销、换一种方法；没有倒计时，也不扣分。</p><button id="hintBtn">给我一点提示</button><div class="hint" id="hintText" hidden></div><div id="reason" hidden><h3 style="margin-top:20px">为什么这样画？</h3><p id="reasonQ"></p><div class="choices" id="choices"></div></div><div id="reflection" hidden><h3 style="margin-top:18px">说说你的发现</h3><p id="reflectionText"></p><textarea id="note" rows="2" placeholder="可选：用自己的话写一句" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;resize:vertical"></textarea></div><button class="primary next" id="next" disabled>下一关</button></aside></div><section id="report" class="panel report" hidden><h2>本次练习记录</h2><p class="muted">记录的是本游戏中的操作表现，不是正式的能力评分。请结合孩子口头解释判断。</p><div id="reportTable"></div><div class="actions" style="margin-top:12px"><button id="export">下载练习记录（TXT）</button><button id="restart">开始新一轮</button></div></section><footer>家长观察：先不提示方法。孩子先自主找点和构造；系统自动检查部分标准几何关系，新的有效构造可由家长核实，记录不删除。</footer></main><script>
+<button id="parentApprove" type="button">家长检查后确认这个构造成立</button></div><div id="msg" class="msg" aria-live="polite">先观察图形，再试着画线。</div></section><aside class="panel"><h3>本关任务</h3><p id="sideTask"></p><div class="meta"><span>用时 <strong id="timer">0:00</strong></span><span>提示 <strong id="hintCount">0</strong></span><span>检查 <strong id="tries">0</strong></span></div><p class="muted">可以尝试、撤销、换一种方法；没有倒计时，也不扣分。</p><button id="hintBtn">给我一点提示</button><div class="hint" id="hintText" hidden></div><div id="reason" hidden><h3 style="margin-top:20px">为什么这样画？</h3><p id="reasonQ"></p><div class="choices" id="choices"></div></div><div id="reflection" hidden><h3 style="margin-top:18px">说说你的发现</h3><p id="reflectionText"></p><textarea id="note" rows="2" placeholder="可选：用自己的话写一句" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;resize:vertical"></textarea></div><button class="primary next" id="next" disabled>下一关</button></aside></div><section id="report" class="panel report" hidden><h2>本次练习记录</h2><p class="muted">评价规则：先自主找点，再构造、解释和核实。分别标记无提示独立完成、尝试后独立完成、提示后完成、家长核实通过；系统未识别的方案不直接算错。旧版给定点记录会单独标注，不视为新版自主找点成绩。</p><div id="reportTable"></div><div class="actions" style="margin-top:12px"><button id="export">下载练习记录（TXT）</button><button id="restart">开始新一轮</button></div></section><footer>家长观察：先不提示方法。孩子先自主找点和构造；系统自动检查部分标准几何关系，新的有效构造可由家长核实，记录不删除。</footer></main><script>
 const levels=[
 {group:'找 · 01',name:'把圆弧补完整',short:'半圆',task:'图中只有一段圆弧。补上一条线，让它成为一个可以算面积的半圆。',side:'找到圆弧的两个端点，补出必要的直线。',pts:{A:[60,165],B:[300,165],C:[180,45],O:[180,165],P:[180,235]},base:['M60 165 A120 120 0 0 1 300 165'],solutions:[{edges:['AB']},{edges:['AO','BO']}],hints:['半圆除了弧线，还需要什么边？','连接圆弧两端，想想这条线经过哪里。'],reflection:'你补的线为什么是直径？'},
 {group:'找 · 02',name:'圆心藏在哪里？',short:'找圆心',task:'补两条直线，把这段弧变成四分之一圆。注意：不是随便连接一个角就可以。',side:'找出正确的圆心，再把圆心与弧的两个端点相连。',pts:{A:[85,210],B:[245,50],C:[85,50],D:[245,210],E:[165,130]},base:['M85 210 A160 160 0 0 0 245 50'],solutions:[{edges:['AC','BC']}],hints:['想象这条弧继续画成一个整圆。圆心在哪里？','弧线鼓向右下方，圆心应在左上方；两条半径夹角为90°。'],reflection:'为什么右下角的点不是这段弧的圆心？'},
@@ -508,16 +508,40 @@ function installGeometryFreeDraw(){
     if(!confirm('家长已检查辅助线、圆心、长度、角度及面积关系，确认这种画法合理且有效吗？'))return;
     accept(null,true);
   };
+  // 练习记录遵循家长确认的“自主找点→构造→解释→核实”规则，保留旧版成绩标识。
+  renderReport=function(){
+    const root=$('reportTable');root.replaceChildren();
+    const t=document.createElement('table');
+    const head=document.createElement('thead'),hr=document.createElement('tr');
+    for(const k of ['关卡','完成状态','自放点','辅助线','检查','提示','用时','核实方式']){
+      const cell=document.createElement('th');cell.textContent=k;hr.append(cell);
+    }
+    head.append(hr);t.append(head);
+    const body=document.createElement('tbody');
+    levels.forEach((level,i)=>{
+      const s=state[i],tr=document.createElement('tr');
+      const method=s._legacyCompleted?'旧版给定点记录':
+        !s.passed?'尚未通过':s.reviewMode==='家长确认'?'家长核实':
+        s.reviewMode==='系统检查'?'系统核实':'旧版或未知';
+      const values=[(i+1)+' '+level.short,status(s),
+        s._legacyCompleted?'旧版未记':String((s.points||[]).length),
+        s._legacyCompleted?'旧版未记':String((s.segments||[]).length),
+        String(s.tries),String(s.hints),Math.round(s.time)+'秒',method];
+      for(const v of values){const cell=document.createElement('td');cell.textContent=v;tr.append(cell);}
+      body.append(tr);
+    });
+    t.append(body);root.append(t);
+  };
   // 兼容原来的TXT导出，并加入自由放点、连线和家长核实记录。
   $('export').onclick=()=>{
     tick();
-    const text='几何造图局｜练习记录\n'+new Date().toLocaleString()+'\n\n'+
+    const text='几何造图局｜练习记录（规则：自主找点→自主构造→说明理由→核实方案）\n'+new Date().toLocaleString()+'\n评估口径：无提示独立/尝试后独立/提示后完成/家长核实通过/未完成；系统不认识不等于错误。\n旧版给定点记录不视为新版自主找点记录。\n\n'+
     levels.map((l,i)=>{const s=state[i],lines=(s.segments||[]).map(([a,b])=>{
       const pa=(s.points||[]).find(p=>p.id===a),pb=(s.points||[]).find(p=>p.id===b);
       return pa&&pb?'('+pa.x+','+pa.y+')→('+pb.x+','+pb.y+')':'';
     }).filter(Boolean).join('；');
     return (i+1)+'. '+l.name+'\n结果：'+status(s)+'；用时：'+Math.round(s.time)+'秒；提示：'+s.hints+
-      '；检查：'+s.tries+'\n辅助线：'+(lines||(s.edges||[]).join(',')||'无')+
+      '；检查：'+s.tries+'；核实方式：'+(s._legacyCompleted?'旧版给定点记录':(s.reviewMode||'未核实'))+'\n辅助线：'+(lines||(s.edges||[]).join(',')||'无')+
       '\n自己放的点：'+JSON.stringify(s.points||[])+'\n尝试记录：'+(s.attemptLog||[]).join(' / ')+
       '\n思路解释：'+(s.note||'未填写')+'\n\n';
     }).join('');
@@ -526,7 +550,6 @@ function installGeometryFreeDraw(){
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
 }
-
 installGeometryFreeDraw();
 geoLoadLocal();
 load(index);
