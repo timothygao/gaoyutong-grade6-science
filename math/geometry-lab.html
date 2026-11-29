@@ -18,6 +18,20 @@
 .hint-label{fill:#24677b;font-size:12px;pointer-events:none}
 .parent-review{background:#fff8ea;border:1px solid #e9c58b;border-radius:10px;padding:13px;margin-top:14px}
 .parent-review[hidden]{display:none}
+/* 针对孩子手指触控的精简操作 */
+.draw-tools button{min-height:44px;font-size:15px}
+.draw-tools #toolLine{flex:1;min-width:175px}
+.draw-tools #toolPoint{flex:0 0 auto}
+.draw-tools button[hidden]{display:none!important}
+.node-touch{cursor:grab}
+.board svg{touch-action:none}
+@media(max-width:700px){
+ .board{margin-left:-13px;margin-right:-13px;border-radius:10px}
+ .draw-tools{gap:8px}
+ .draw-tools #toolLine{flex:1 1 100%}
+ .draw-tools #toolPoint{flex:1}
+ .draw-tools label{padding:8px 2px}
+}
 </style></head><body><main><header><div><div class="eyebrow">GEOMETRY LAB · 六年级思维训练</div><h1>几何造图局</h1><p class="muted">不是算得快，而是自己造出能算的图形。</p></div><button id="showReport">练习记录</button></header><section class="panel" id="familyCloud" style="margin-top:14px;background:#edf8fb;border-color:#c6e2eb">
   <strong>☁ 家庭学习档案 · 高语桐</strong>
   <p class="muted">七关操作会先保存到本机。通过原家庭暗号解锁后，完成关卡的用时、提示、尝试的辅助线及孩子的解释可同步到家庭云端。新一轮不会覆盖旧记录。</p>
@@ -31,9 +45,9 @@
   <div class="actions"><label>历史练习 <select id="familySessions" style="max-width:360px;padding:7px;border-radius:8px"><option value="">无历史练习</option></select></label><button id="familyResume" type="button">打开所选历史</button></div>
   <small class="muted">独立构造游戏：只上传已通过关卡，不把未尝试的关卡当作错误题。离线仍可继续；联网后再同步。</small>
 </section><nav class="steps" id="steps" aria-label="关卡"></nav><div class="layout"><section class="panel"><div class="eyebrow" id="level"></div><h2 id="title"></h2><p id="task"></p><div class="board"><svg id="svg" viewBox="0 0 360 270" aria-label="可自由放置点并连接辅助线的几何图形"></svg></div><div class="legend"><span><i class="solid"></i> 原图</span><span><i class="dash"></i> 自己画的辅助线</span><span><i class="dot"></i> 自己找的点</span></div>
-<div class="draw-tools" aria-label="画图工具"><button id="toolPoint" class="active" type="button">① 自己放点</button><button id="toolLine" type="button">② 连接辅助线</button><button id="toolMove" type="button">③ 移动点</button>
-<label><input id="snapGrid" type="checkbox" checked> 网格吸附</label></div>
-<p class="muted" style="margin:8px 0">起初不显示任何预设辅助点。点击图上任意位置放点；在连线模式下，可以直接在空白处点出两个端点并连线；移动模式可拖动校正位置。</p>
+<div class="draw-tools" aria-label="画图工具"><button id="toolLine" class="active" type="button">✏️ 画辅助线（点两下）</button><button id="toolPoint" type="button">＋ 只放一个点</button><button id="toolMove" type="button" hidden>移动点</button>
+<label><input id="snapGrid" type="checkbox" checked> 自动对齐</label></div>
+<p class="muted" style="margin:8px 0">不用先切换工具：<strong>点第一个位置，再点第二个位置，就能画一条线。</strong>点偏了按住圆点直接拖动；不准也可以撤销。原来的关键点仍然不会提前显示。</p>
 <p class="muted" id="selection">先自己找出重要的位置。</p>
 <div class="actions"><button id="undo" type="button">撤销一步</button><button id="clear" type="button">清除辅助线</button><button id="clearAll" type="button">清除所有点和线</button><button id="check" class="primary" type="button">检查构造</button></div>
 <label for="constructExplain" style="display:block;font-weight:650;margin:12px 0 4px">说说为什么这样画（可以边画边写）</label>
@@ -293,7 +307,7 @@ function geoAutoSync(){
 }
 /* 几何造图局 · 自由找点和构造扩展。随 HTML 内联发布，离线仍可运行。 */
 function installGeometryFreeDraw(){
-  let tool='point', moving=null, moved=false;
+  let tool='line', moving=null, moved=false, suppressClickUntil=0;
   const oldFinish=finish, oldRecord=geoRecord, oldTemplate=geoTemplate;
   const originalStatus=status;
   function freeState(){
@@ -324,6 +338,15 @@ function installGeometryFreeDraw(){
     if(m){const out=p.matrixTransform(m.inverse());x=out.x;y=out.y;}
     else {const box=svg.getBoundingClientRect();x=(ev.clientX-box.left)*360/box.width;y=(ev.clientY-box.top)*270/box.height;}
     x=Math.max(5,Math.min(355,x));y=Math.max(5,Math.min(265,y));
+    // 不提前显示关键点；只有孩子已点到附近时，给予轻微的容错吸附。
+    if($('snapGrid').checked){
+      let nearest=null, distance=Infinity;
+      for(const target of Object.values(L().pts)){
+        const d=Math.hypot(x-target[0],y-target[1]);
+        if(d<distance){distance=d;nearest=target;}
+      }
+      if(nearest&&distance<=13)return [nearest[0],nearest[1]];
+    }
     const unit=$('snapGrid').checked?5:0;
     return unit?[Math.round(x/unit)*unit,Math.round(y/unit)*unit]:[+x.toFixed(1),+y.toFixed(1)];
   }
@@ -333,7 +356,7 @@ function installGeometryFreeDraw(){
     if(s.undoStack.length>60)s.undoStack.shift();
   }
   function put(xy){
-    const s=freeState();let old=s.points.find(p=>Math.hypot(p.x-xy[0],p.y-xy[1])<8);
+    const s=freeState();let old=s.points.find(p=>Math.hypot(p.x-xy[0],p.y-xy[1])<16);
     if(old)return old.id;
     markUndo();const id=pid();s.points.push({id,x:xy[0],y:xy[1]});return id;
   }
@@ -363,7 +386,7 @@ function installGeometryFreeDraw(){
         const delta=Math.hypot(p.x-xy[0],p.y-xy[1]);
         if(delta<d){d=delta;best=name;}
       }
-      return d<=11?best:null;
+      return d<=17?best:null;
     };
     const edges=s.segments.map(([a,b])=>{const x=nearest(a),y=nearest(b);return x&&y&&x!==y?key(x,y):null;});
     if(edges.some(x=>!x)||new Set(edges).size!==edges.length)return {match:null,partial:false};
@@ -390,22 +413,23 @@ function installGeometryFreeDraw(){
     }
     for(const [i,p] of s.points.entries()){
       const g=svgEl('g',{'data-free-id':p.id,role:'button',tabindex:s.drawOK?-1:0,'aria-label':'自己放置的第'+(i+1)+'个点'});
-      g.append(svgEl('circle',{cx:p.x,cy:p.y,r:13,class:'node-touch'}));
-      g.append(svgEl('circle',{cx:p.x,cy:p.y,r:5,class:'user-node'+(s.selected===p.id?' hot':'')}));
+      g.append(svgEl('circle',{cx:p.x,cy:p.y,r:21,class:'node-touch'}));
+      g.append(svgEl('circle',{cx:p.x,cy:p.y,r:6.5,class:'user-node'+(s.selected===p.id?' hot':'')}));
       const t=svgEl('text',{x:p.x+8,y:p.y-9,class:'user-label'});t.textContent=i+1;g.append(t);
-      g.addEventListener('click',ev=>{ev.stopPropagation();if(!moving)select(p.id);});
+      g.addEventListener('click',ev=>{ev.stopPropagation();if(!moving&&Date.now()>=suppressClickUntil)select(p.id);});
       g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(p.id);}});
       g.addEventListener('pointerdown',ev=>{
-        if(tool!=='move'||s.drawOK)return;
-        ev.preventDefault();ev.stopPropagation();markUndo();
-        moving={id:p.id,pointerId:ev.pointerId};moved=false;svg.setPointerCapture(ev.pointerId);
+        if(s.drawOK)return;
+        // 所有模式都可按住现有点直接拖动，不再需要先切到“移动点”。
+        ev.stopPropagation();
+        moving={id:p.id,pointerId:ev.pointerId,startX:ev.clientX,startY:ev.clientY,drag:false};
+        moved=false;
       });
       svg.append(g);
     }
     $('selection').textContent=s.drawOK?'构造已通过。':
-      tool==='point'?'放点模式：点击任意位置建立自己的点（目前 '+s.points.length+' 个点）。':
-      tool==='move'?'移动点模式：按住并拖动自己放的点。':
-      s.selected?'已选中点 '+(s.points.findIndex(p=>p.id===s.selected)+1)+'，再点另一位置完成连线。':'连线模式：先点一个位置或已有点，再点另一个位置。';
+      tool==='point'?'单独放点：点击图上任意位置，放好后可直接拖动调整。':
+      s.selected?'第一端已经选好，请点第二个位置；点偏了可以拖动修正。':'画线：在想要的位置点一下，再点第二下就连成线。点偏了直接拖动圆点。';
     $('undo').disabled=s.drawOK||!(s.undoStack?.length);
     $('clear').disabled=s.drawOK||!s.segments.length;
     $('clearAll').disabled=s.drawOK||!(s.points.length||s.segments.length);
@@ -469,19 +493,34 @@ function installGeometryFreeDraw(){
     $('note').value=s.note||'';$('constructExplain').value=s.note||'';
     $('next').disabled=!s.passed;$('next').textContent=i===levels.length-1?'查看本次练习记录':'下一关';
     message(s.lastMsg||'先自己找点，再连接辅助线。',s.lastKind||'');
-    stats();renderNav();mode('point');showReason();tick();
+    stats();renderNav();mode('line');showReason();tick();
   };
   $('svg').addEventListener('click',ev=>{
-    if(S().drawOK||tool==='move'||moving||ev.target.closest?.('[data-free-id]'))return;
+    if(Date.now()<suppressClickUntil||S().drawOK||tool==='move'||moving||ev.target.closest?.('[data-free-id]'))return;
     const id=put(snap(ev));
     if(tool==='line')select(id);else{S().selected=null;draw();}
   });
   $('svg').addEventListener('pointermove',ev=>{
     if(!moving||moving.pointerId!==ev.pointerId||S().drawOK)return;
-    const p=point(moving.id);if(!p)return;const [x,y]=snap(ev);p.x=x;p.y=y;moved=true;draw();
+    const dx=ev.clientX-moving.startX,dy=ev.clientY-moving.startY;
+    if(!moving.drag){
+      if(Math.hypot(dx,dy)<6)return; // 轻点仍然是选择连线端点，不误触为拖动
+      markUndo();moving.drag=true;moved=true;
+      try{$('svg').setPointerCapture(ev.pointerId)}catch(_){}
+    }
+    const p=point(moving.id);if(!p)return;
+    const [x,y]=snap(ev);p.x=x;p.y=y;draw();
   });
-  const stopMove=ev=>{if(!moving||moving.pointerId!==ev.pointerId)return;
-    moving=null;draw();geoSave();};
+  const stopMove=ev=>{
+    if(!moving||moving.pointerId!==ev.pointerId)return;
+    const dragged=moving.drag;
+    moving=null;
+    if(dragged){
+      suppressClickUntil=Date.now()+500; // 防止松开手指又误生成一个点
+      try{$('svg').releasePointerCapture(ev.pointerId)}catch(_){}
+      draw();geoSave();
+    }
+  };
   $('svg').addEventListener('pointerup',stopMove);
   $('svg').addEventListener('pointercancel',stopMove);
   $('toolPoint').onclick=()=>mode('point');
